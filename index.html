@@ -160,6 +160,7 @@ const P=[
 ['zingsters',"Zingster's",'food','220B University Ave',37.44488,-122.16226,3,"Halal, generous, and open late. The answer to the 10 PM food question."],
 ['corneta','La Corneta Taqueria','food','324 University Ave',37.44615,-122.16098,5,"A San Francisco burrito institution that opened here in 2026. The super burrito is two meals."],
 ['marufuku','Marufuku Ramen','food','374 University Ave',37.44679,-122.16055,6,"Rich tonkotsu, and usually a line. Put your name down and wander University Ave."],
+['sweetmaple','Sweet Maple','food','150 University Ave',37.444,-122.16298,2,"Brunch with a Korean streak. Go for the galbi stonepot and the thick-cut bacon. Breakfast and lunch only, and go early on weekends because the line is real."],
 ['creamery','Palo Alto Creamery','food','566 Emerson St',37.44389,-122.16177,1,"An old-school diner with a jukebox and milkshakes, one minute from your desk. You will be back."],
 ['saltstraw','Salt & Straw','food','250 University Ave',37.44544,-122.1619,4,"Ice cream with strange flavors that work. Worth the line on a Friday night."],
 ['tongsui','Tong Sui','food','540 Bryant St',37.44536,-122.16098,4,"Asian desserts and drinks. A good late stop when you want something sweet that is not ice cream."],
@@ -185,7 +186,8 @@ const P=[
 ['market','Saturday farmers market','lovely','Gilman St, Hamilton to Forest',37.4453,-122.1591,5,"Saturday mornings. Citrus, bread, flowers, half the neighborhood. Go between 9 and noon."],
 ['hp','HP Garage','lovely','367 Addison Ave',37.44304,-122.15462,12,"The garage where Hewlett and Packard started out. It is on a quiet residential street, so look from the sidewalk."],
 ['elpaloalto','El Palo Alto Park','lovely','117 Palo Alto Ave',37.44737,-122.17006,13,"The old redwood the city is named after, standing right beside the train tracks."],
-['cantor','Cantor Arts Center','lovely','328 Lomita Dr, Stanford',37.43301,-122.17088,24,"Free to visit, with a garden of Rodin bronzes outside. Lovely on a slow Sunday."]
+['cantor','Cantor Arts Center','lovely','328 Lomita Dr, Stanford',37.43301,-122.17088,24,"Free to visit, with a garden of Rodin bronzes outside. Lovely on a slow Sunday."],
+['sandhill','Sand Hill Road','lovely','2800 Sand Hill Rd, Menlo Park',37.42161,-122.21237,81,"The street where venture capital grew up. Kleiner Perkins moved in first, in 1972, and the rest followed. It looks like quiet office parks, which is part of the joke. They are private offices, so drive it once and say you did."]
 ].map(a=>({id:a[0],n:a[1],c:a[2],a:a[3],lat:a[4],lng:a[5],m:a[6],t:a[7],x:a[8]||''}));
 const CAT={home:'Program',coffee:'Coffee and working',food:'Food and drinks',shop:'Shops and essentials',well:'Gym and spa',lovely:'Lovely bits'};
 const sv=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
@@ -208,6 +210,7 @@ const CITY='https://www.paloalto.gov/Departments/Transportation/Parking/Parking-
 /* ===== Small helpers ===== */
 const $=s=>document.querySelector(s), esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const app=$('#app'), wide=()=>innerWidth>820, q=new URLSearchParams(location.search);
+const DRIVE={equinox:7,sandhill:10};
 const mins=m=>m?m+' min':'You are here';
 let cat='all', close5=false, parking=false, sel=null, map=null, marks={}, lotMarks=[];
 const shown=()=>P.filter(p=>p.id==='b49'||((cat==='all'||p.c===cat)&&(!close5||p.m<=5)));
@@ -223,12 +226,12 @@ $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if('park' in b.dataset){parking=!parking;setParking();if(parking&&!wide())view('map')}else if('five' in b.dataset)close5=!close5;else cat=b.dataset.c;
  const x=$('#chips').scrollLeft;chips();$('#chips').scrollLeft=x;list();sync()};
 function list(){const s=shown();$('#places').innerHTML=Object.keys(CAT).map(k=>{const r=s.filter(p=>p.c===k).sort((a,b)=>a.m-b.m);if(!r.length||(k==='home'&&cat!=='all'&&cat!=='home'))return'';
- return`<h2>${CAT[k]}</h2>`+r.map(p=>`<button class="row" data-id="${p.id}"><b>${esc(p.n)}</b><span class="t">${p.m?mins(p.m):'Start'}</span><span>${esc(p.t)}</span></button>`).join('')}).join('')}
+ return`<h2>${CAT[k]}</h2>`+r.map(p=>`<button class="row" data-id="${p.id}"><b>${esc(p.n)}</b><span class="t">${DRIVE[p.id]?DRIVE[p.id]+' min drive':p.m?mins(p.m):'Start'}</span><span>${esc(p.t)}</span></button>`).join('')}).join('')}
 $('#places').onclick=e=>{const b=e.target.closest('.row');if(b){if(!wide())view('map');pick(b.dataset.id,true)}};
 
 function pick(id,fly){const p=P.find(p=>p.id===id);if(!p)return;clearSel();sel=id;
- const dest=encodeURIComponent((p.id==='b49'?'':p.n+', ')+p.a+', Palo Alto, CA'),car=p.m>40;
- card(`<h2>${esc(p.n)}</h2><p class="walk">${p.m?(car?p.m+' min walk from B49, better by car':p.m+' min walk from B49'):'You are here'}</p><p>${esc(p.t)}</p>${p.x?`<p>${p.x}</p>`:''}<p class="addr">${esc(p.a)}</p>
+ const dest=encodeURIComponent((p.id==='b49'?'':p.n+', ')+p.a+(/Menlo Park/.test(p.a)?', CA':', Palo Alto, CA')),car=DRIVE[p.id];
+ card(`<h2>${esc(p.n)}</h2><p class="walk">${p.m?(car?'About '+car+' min drive from B49':p.m+' min walk from B49'):'You are here'}</p><p>${esc(p.t)}</p>${p.x?`<p>${p.x}</p>`:''}<p class="addr">${esc(p.a)}</p>
  <div class="go"><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=${car?'driving':'walking'}">Google Maps</a><a target="_blank" rel="noopener" href="https://maps.apple.com/?daddr=${dest}&dirflg=${car?'d':'w'}">Apple Maps</a></div>`);
  if(marks[id]){marks[id].getElement().classList.add('on');sync()}
  if(map&&fly)setTimeout(()=>{map.resize();map.easeTo({center:[p.lng,p.lat],zoom:Math.max(map.getZoom(),16),offset:[0,wide()?-40:-120],duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:600})},30)}
@@ -261,7 +264,7 @@ function startMap(){
  map.touchZoomRotate&&map.touchZoomRotate.disableRotation();
  map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
  map.addControl(new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:false,fitBoundsOptions:{maxZoom:16.5}}),'top-right');
- for(const p of P){const b=document.createElement('button');b.className='pin '+p.c;b.setAttribute('aria-label',p.n+(p.m?', '+p.m+' minute walk':''));
+ for(const p of P){const b=document.createElement('button');b.className='pin '+p.c;b.setAttribute('aria-label',p.n+(DRIVE[p.id]?', '+DRIVE[p.id]+' minute drive':p.m?', '+p.m+' minute walk':''));
   if(p.id==='b49')b.textContent='B49';else{b.classList.remove('home');b.innerHTML=IC[p.c]+'<i>'+esc(p.n)+'</i>'}
   b.onclick=e=>{e.stopPropagation();pick(p.id)};marks[p.id]=new maplibregl.Marker({element:b}).setLngLat([p.lng,p.lat]).addTo(map)}
  for(const l of LOTS){const b=document.createElement('button');b.className='lot'+(l[3]==='Permit'?' permit':'');b.textContent=l[3]==='Permit'?'P permit':'P '+l[3];b.setAttribute('aria-label',l[0]);b.onclick=e=>{e.stopPropagation();lot(l,b)};lotMarks.push(new maplibregl.Marker({element:b}).setLngLat(l[4]))}
