@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#6E1F35">
+<title>Palo Alto, On Foot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+:root{--cream:#F7F2E6;--paper:#FFFDF8;--line:#DDD3BD;--lead:#6E1F35;--ink:#3B1720;--soft:#6F5860;--blue:#C5DBFF;--sage:#B7C8A6;--sagepale:#E6ECDD;--sagedeep:#4C6245;
+ --display:"Young Serif",Gelasio,Georgia,serif;--body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:16px/1.5 var(--body);color:var(--ink);background:var(--cream);overflow:hidden}
+button,a{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lead);outline-offset:2px}
+[hidden]{display:none!important}
+#app{height:100dvh;display:grid;grid-template-columns:minmax(380px,440px) minmax(0,1fr)}
+#side{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+#top{background:var(--lead);color:var(--cream);padding:calc(18px + env(safe-area-inset-top)) 22px 20px}
+#top h1{font:400 21px/1.1 var(--display);margin:0;color:var(--blue)}
+#today{margin-top:14px}
+#today .plan{font:400 25px/1.22 var(--display);margin:0;text-wrap:pretty}
+#today ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;font-size:15px}
+#today li{display:grid;grid-template-columns:78px 1fr;gap:10px}
+#today li b{font-weight:600}
+#today .ends{margin:12px 0 0;font-size:15px}
+.stamp{margin:12px 0 0;font-size:13.5px;color:#E9CDD3;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.stamp button{background:none;border:0;padding:4px 0;text-decoration:underline;text-underline-offset:3px;color:inherit}
+.sample{background:var(--blue);color:var(--lead);border-radius:4px;padding:1px 8px;font-weight:600}
+#tabs{display:flex;background:var(--paper);border-bottom:1px solid var(--line)}
+#tabs button{flex:1;min-height:48px;border:0;background:none;font-weight:600;color:var(--soft);border-bottom:3px solid transparent}
+#tabs button[aria-selected=true]{color:var(--lead);border-color:var(--lead)}
+#tabs .m{display:none}
+#chips{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+#chips button{flex:none;min-height:38px;padding:0 13px;border-radius:19px;border:1px solid var(--line);background:var(--paper);font-size:14.5px;font-weight:500;display:flex;align-items:center;gap:6px}
+#chips button[aria-pressed=true]{background:var(--lead);border-color:var(--lead);color:var(--cream)}
+#chips svg{width:16px;height:16px}
+.panel{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 18px calc(28px + env(safe-area-inset-bottom))}
+#places h2{font:400 20px/1.2 var(--display);margin:24px 0 4px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 14px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 4px}
+.row b{font-weight:600}.row span{font-size:14.5px;color:var(--soft);line-height:1.42}.row .t{grid-row:1/3;grid-column:2;color:var(--lead);font-weight:600;white-space:nowrap}
+.row:hover b{text-decoration:underline;text-underline-offset:3px}
+#mapbox{position:relative;min-height:0}
+#map{isolation:isolate;position:absolute!important;inset:0;overflow:hidden;background:#F4EEDF}
+#mapfail{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:30px;color:var(--soft)}
+.pin{width:30px;height:30px;border-radius:50%;border:2px solid var(--paper);background:var(--lead);color:var(--paper);padding:0;display:grid;place-items:center;box-shadow:0 1px 3px rgba(59,23,32,.35)}
+.pin svg{width:16px;height:16px}
+.pin.food{background:#A8586A}.pin.shop{background:var(--blue);color:var(--ink)}.pin.well{background:#4C6245}.pin.lovely{background:var(--sage);color:var(--ink)}
+.pin.home{width:auto;height:34px;border-radius:17px;padding:0 13px;background:var(--blue);color:var(--lead);border-color:var(--lead);font:700 15px/1 var(--body);z-index:3}
+.pin.on{outline:4px solid var(--lead);outline-offset:0;z-index:5}
+.pin i{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 12.5px/1.2 var(--body);color:var(--lead);margin-top:3px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff,0 0 5px #fff}
+.near .pin i,.pin.on i{display:block}
+.far .pin:not(.home):not(.on){width:18px;height:18px;border-width:1.5px}.far .pin:not(.home):not(.on) svg{display:none}
+.lot{height:26px;border-radius:5px;border:2px solid var(--paper);background:var(--lead);color:#fff;font:700 12.5px/1 var(--body);padding:0 6px;z-index:2}
+.lot.permit{background:#8E7F83}.lot.on{outline:3px solid var(--lead);z-index:5}
+.maplibregl-marker{cursor:pointer}
+#signs{z-index:10;position:absolute;top:12px;left:12px;right:60px;margin:auto;width:fit-content;background:var(--blue);color:var(--lead);font-weight:600;font-size:14px;padding:8px 14px;border-radius:6px}
+#card{z-index:20;position:absolute;left:16px;bottom:34px;width:min(390px,calc(100% - 32px));max-height:72%;overflow:auto;background:var(--paper);border-radius:10px;padding:18px 20px 20px;box-shadow:0 6px 28px rgba(59,23,32,.24)}
+#card h2{font:400 23px/1.15 var(--display);margin:0 40px 0 0}
+#card .walk{margin:4px 0 0;color:var(--lead);font-weight:600}
+#card p{margin:10px 0 0}#card .addr{font-size:14.5px;color:var(--soft)}
+#card .go{display:flex;gap:8px;margin-top:14px}
+#card .go a{flex:1;text-align:center;text-decoration:none;font-weight:600;font-size:15px;padding:11px 8px;border-radius:6px;border:1.5px solid var(--lead)}
+#card .go a:first-child{background:var(--lead);color:var(--paper)}
+#card ul{margin:10px 0 0;padding-left:19px}#card li{margin:5px 0}
+#card .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px}.key span::before{content:"";display:inline-block;width:13px;height:13px;border-radius:3px;background:var(--k);margin-right:6px;vertical-align:-1px}
+#days{display:flex;gap:6px;overflow-x:auto;padding:14px 18px 12px;margin:0 -18px;scrollbar-width:none;position:sticky;top:0;background:var(--cream);z-index:2;border-bottom:1px solid var(--line)}
+#days button{flex:none;width:54px;min-height:56px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-size:13px;line-height:1.2;color:var(--soft);padding:4px}
+#days b{display:block;font:400 20px/1.15 var(--display);color:var(--lead)}
+#days button[aria-selected=true]{background:var(--lead);border-color:var(--lead);color:#E9CDD3}#days button[aria-selected=true] b{color:var(--paper)}
+#days .now{box-shadow:0 0 0 3px var(--blue)}
+#day h2{font:400 25px/1.15 var(--display);margin:20px 0 4px}
+#day .span{margin:0;font-size:16px}
+.sf{display:inline-block;background:var(--blue);color:var(--lead);border-radius:4px;padding:2px 9px;font-weight:600;font-size:14px;margin-top:8px}
+.key2{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--soft);margin:12px 0 0}
+.key2 span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;background:var(--blue)}
+.key2 .o::before{background:none;border:1.5px solid #8DA37A}.key2 .f::before{background:var(--sage)}
+#list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+#list li{display:grid;grid-template-columns:74px 1fr;gap:12px}
+#list time{font-size:14.5px;font-weight:600;padding-top:12px;text-align:right;line-height:1.3}#list time small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.ev{border-radius:8px;padding:11px 15px 12px;border:1.5px solid #8DA37A;background:var(--paper)}
+.ev h3{font:600 17px/1.3 var(--body);margin:0}.ev p{margin:2px 0 0;font-size:15px}.ev .tag{font-size:13.5px;font-weight:600;color:var(--sagedeep);margin:0 0 2px}
+.ev a{text-underline-offset:3px}
+.must{background:var(--blue);border-color:var(--blue);color:var(--ink)}.must .tag{color:var(--lead)}
+.must.dinner{border:2.5px solid var(--lead);padding:18px 16px 19px}.must.dinner h3{font:400 22px/1.2 var(--display)}
+.free{background:var(--sagepale);border:0}.free h3{color:var(--sagedeep)}
+.upd{display:inline-block;background:var(--cream);color:var(--lead);border:1px solid var(--lead);border-radius:4px;font-size:12.5px;font-weight:700;padding:0 7px;margin-left:8px;vertical-align:2px}
+.empty{border:1.5px dashed var(--line);border-radius:8px;padding:20px;margin-top:18px;color:var(--soft)}
+.maplibregl-ctrl-group{border-radius:8px!important}
+@media(max-width:820px){
+ #app{display:flex;flex-direction:column}
+ #side{border:0;flex:none}
+ #top{padding:calc(12px + env(safe-area-inset-top)) 18px 13px}
+ #top h1{font-size:17px}#today{margin-top:7px}#today .plan{font-size:20px}
+ .stamp{margin-top:7px}#today .ends{margin-top:7px;font-size:14.5px}#today ul{margin-top:8px;gap:3px;font-size:14.5px}
+ #tabs .m{display:block}
+ #chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:9px 14px}#chips button{min-height:42px}
+ #mapbox{flex:1}
+ [data-view=map] .panel{display:none}
+ [data-view=map] #today ul,[data-view=map] #today .ends{display:none}
+ [data-view=map] #today .plan{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ [data-view=places] #side,[data-view=plan] #side{flex:1}
+ [data-view=places] #mapbox,[data-view=plan] #mapbox{display:none}
+ [data-view=places] #today ul,[data-view=places] #today .ends{display:none}
+ [data-view=plan] #side{overflow-y:auto}[data-view=plan] #plan{overflow:visible;flex:none}
+ #card{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-height:58%}
+}
+[data-view=plan] #chips{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app" data-view="map">
+ <section id="side">
+  <header id="top"><h1>Palo Alto, On Foot</h1><div id="today" aria-live="polite"><p class="plan">Loading today's plan</p></div></header>
+  <div id="tabs" role="tablist">
+   <button class="m" role="tab" data-v="map">Map</button><button role="tab" data-v="places">Places</button><button role="tab" data-v="plan">Itinerary</button>
+  </div>
+  <div id="chips" role="group" aria-label="Filter the map"></div>
+  <div class="panel" id="places"></div>
+  <div class="panel" id="plan" hidden><div id="days" role="tablist" aria-label="Days"></div><div id="day"></div></div>
+ </section>
+ <main id="mapbox"><div id="map" aria-label="Map of downtown Palo Alto"></div>
+  <p id="mapfail" hidden>The map could not load on this connection. Every place is still in the Places tab, with directions.</p>
+  <div id="signs" hidden>The street sign always wins. Read it before you leave the car.</div>
+  <aside id="card" hidden></aside></main>
+</div>
+
+<script>
+/* ===== The schedule Sheet this page reads ===== */
+const SHEET_ID='1Zg0RTYUDKpJuKfpmvUoNsqJa4hCT6xKdKS5lKChyNAs';
+const YEAR=2027, FIRST=10, LAST=23; /* January */
+
+/* ===== Places: id, name, category, address, lat, lng, minutes on foot from B49, note ===== */
+const P=[
+['b49','B49','home','164 Hamilton Ave',37.4436,-122.16178,0,"Home base for two weeks. Every walking time on this map starts at this door."],
+['caltrain','Caltrain station','home','95 University Ave',37.44387,-122.16522,5,"Your ride to San Francisco. Tap on with a Clipper card at the platform, and tap off when you arrive.",'<a href="https://www.caltrain.com" target="_blank" rel="noopener">See today\'s trains</a>'],
+['quad','Stanford Main Quad','home','Stanford campus',37.42766,-122.17018,28,"Walk up Palm Drive rather than driving it. The sandstone arches are at their best late in the afternoon."],
+['verve','Verve Coffee Roasters','coffee','162 University Ave',37.4442,-122.16312,3,"The patio everyone ends up on. Good for a first meeting. Go early if you want a table outside."],
+['yummy','Yummy Future','coffee','170 University Ave',37.44438,-122.16296,3,"A robot arm makes your latte. Go for the show. It does matcha too."],
+['coupa','Coupa Cafe','coffee','538 Ramona St',37.44478,-122.16159,3,"The one from the stories. Founders have been pitching over Venezuelan coffee here since 2004. Order the arepas."],
+['goodthing','Goodthing Coffee','coffee','532 Ramona St',37.44484,-122.16168,3,"Newer on the car-free block, a few doors from Coupa. This is the place for pour over."],
+['philz','Philz Coffee','coffee','101 Forest Ave',37.44207,-122.16154,3,"Every cup made one at a time. Ask for the Mint Mojito iced, even in January."],
+['oklava','Oklava Cafe','coffee','205 University Ave',37.44493,-122.16279,3,"Turkish cafe that stays open well into the evening, for when the deck is not finished and Verve has closed."],
+['joe','Joe & The Juice','coffee','508 University Ave',37.44846,-122.1589,10,"Loud, bright, and a regular host for founder meetups. Check who is gathering before you go."],
+['bluebottle','Blue Bottle Coffee','coffee','525 University Ave',37.44889,-122.15907,11,"Up at the investor end of University Ave. AI founders held a meetup here in February 2026."],
+['nobu','Nobu','food','180 Hamilton Ave',37.44372,-122.16147,1,"Practically next door, and a proper splurge. Black cod miso if someone else is paying."],
+['reposado','Reposado','food','236 Hamilton Ave',37.44416,-122.16095,2,"Upscale Mexican with room for a crowd. An easy yes for a team dinner."],
+['meyhouse','Meyhouse','food','640 Emerson St',37.4433,-122.16104,2,"Turkish food with its own jazz club. Book ahead and ask who is playing."],
+['evvia','Evvia Estiatorio','food','420 Emerson St',37.44508,-122.16382,4,"Greek, warm, always full. This is where Palo Alto takes people it wants to impress. Reserve early."],
+['ettan','Ettan','food','518 Bryant St',37.44537,-122.16137,4,"Modern Indian in one of the prettiest rooms downtown. Tech people like it for dinner meetings."],
+['tamarine','Tamarine','food','546 University Ave',37.44883,-122.15834,11,"Vietnamese made for sharing, with round tables that suit a team of six."],
+['mendocino','Mendocino Farms','food','167 Hamilton Ave',37.44366,-122.16201,1,"Across the street from B49. Sandwiches and salads, fast, for days when lunch is ten minutes."],
+['sweetgreen','sweetgreen','food','581 Ramona St',37.44467,-122.16101,2,"Salads and warm bowls when you have had three days of catered lunch."],
+['zingsters',"Zingster's",'food','220B University Ave',37.44488,-122.16226,3,"Halal, generous, and open late. The answer to the 10 PM food question."],
+['corneta','La Corneta Taqueria','food','324 University Ave',37.44615,-122.16098,5,"A San Francisco burrito institution that opened here in 2026. The super burrito is two meals."],
+['marufuku','Marufuku Ramen','food','374 University Ave',37.44679,-122.16055,6,"Rich tonkotsu, and usually a line. Put your name down and wander University Ave."],
+['creamery','Palo Alto Creamery','food','566 Emerson St',37.44389,-122.16177,1,"An old-school diner with a jukebox and milkshakes, one minute from your desk. You will be back."],
+['saltstraw','Salt & Straw','food','250 University Ave',37.44544,-122.1619,4,"Ice cream with strange flavors that work. Worth the line on a Friday night."],
+['tongsui','Tong Sui','food','540 Bryant St',37.44536,-122.16098,4,"Asian desserts and drinks. A good late stop when you want something sweet that is not ice cream."],
+['rose','The Rose & Crown','food','547 Emerson St',37.44441,-122.16173,2,"A real pub with a long tap list and a patio out back. 21 and over to drink, so bring ID."],
+['pro','The Pro','food','541 Ramona St',37.44494,-122.16144,3,"The Old Pro, a downtown fixture for decades, back since early 2026 under a shorter name. Best on game day. 21 and over to drink."],
+['rudys',"The Patio @ Rudy's",'food','412 Emerson St',37.44516,-122.16394,4,"Big outdoor bar that often hosts founder mixers. Lively late. 21 and over to drink."],
+['sephora','Sephora','shop','200 Hamilton Ave',37.44392,-122.16134,1,"For the moisturizer you left at home, or a five-minute reset before a pitch."],
+['bells',"Bell's Books",'shop','536 Emerson St',37.44406,-122.16225,1,"Family-owned, two floors, with signed first editions among the used paperbacks. Most days it closes at 5, so go at lunch."],
+['bikes','Palo Alto Bicycles','shop','171 University Ave',37.44456,-122.16315,3,"The neighborhood bike shop. Ask here if you want to see the area on two wheels."],
+['wholefoods','Whole Foods Market','shop','774 Emerson St',37.44238,-122.1596,4,"Small for a Whole Foods, but it covers fruit, snacks, and a hot dinner in a box."],
+['apple','Apple Palo Alto','shop','340 University Ave',37.4463,-122.16067,5,"For the dongle you need twenty minutes before your demo."],
+['cvs','CVS','shop','352 University Ave',37.44658,-122.16071,6,"Pharmacy, chargers, cold medicine, umbrellas. January can be wet."],
+['mall','Stanford Shopping Center','shop','660 Stanford Shopping Center',37.44319,-122.17092,14,"Outdoors, full of flowers, and nicer than any mall has a right to be. A good Saturday walk."],
+['forestspa','Forest Spa Boutique','well','530 Ramona St',37.44487,-122.16171,3,"A small spa right by the car-free block. Book ahead."],
+['watercourse','Watercourse Way','well','165 Channing Ave',37.4412,-122.15855,6,"Private hot tub rooms you book by the hour, some with a sauna and cold plunge. The local secret for a long week."],
+['solidcore','[solidcore]','well','499 University Ave',37.44842,-122.15969,10,"Slow, shaky, reformer-style classes. You will feel it on the stairs the next day."],
+['barrys',"Barry's",'well','Stanford Shopping Center #228',37.4425,-122.17101,15,"Treadmills, weights, red lights. Book a class online before you walk over."],
+['equinox','Equinox Palo Alto','well','440 Portage Ave',37.42201,-122.13814,54,"The big one, with a rooftop pool and a spa. It is 54 minutes on foot, so drive. Call first and ask about short-term passes."],
+['ramona','Car-free Ramona Street','lovely','Ramona St, Hamilton to University',37.4447,-122.16128,3,"Half a block with no cars, just tables, old Spanish-style buildings, and people who stayed longer than they planned."],
+['lytton','Lytton Plaza','lovely','200 University Ave',37.44471,-122.16243,2,"A fountain, some tables, and usually someone playing guitar. Take your lunch here."],
+['lucky','The lucky building','lovely','165 University Ave',37.44452,-122.16338,3,"Google rented the second floor in 1999. PayPal came through later, and Logitech before them. It is an ordinary little building, which is the point."],
+['theatre','Stanford Theatre','lovely','221 University Ave',37.44521,-122.16267,3,"A restored 1920s movie palace that shows classic films. Check what is playing."],
+['market','Saturday farmers market','lovely','Gilman St, Hamilton to Forest',37.4453,-122.1591,5,"Saturday mornings. Citrus, bread, flowers, half the neighborhood. Go between 9 and noon."],
+['hp','HP Garage','lovely','367 Addison Ave',37.44304,-122.15462,12,"The garage where Hewlett and Packard started out. It is on a quiet residential street, so look from the sidewalk."],
+['elpaloalto','El Palo Alto Park','lovely','117 Palo Alto Ave',37.44737,-122.17006,13,"The old redwood the city is named after, standing right beside the train tracks."],
+['cantor','Cantor Arts Center','lovely','328 Lomita Dr, Stanford',37.43301,-122.17088,24,"Free to visit, with a garden of Rodin bronzes outside. Lovely on a slow Sunday."]
+].map(a=>({id:a[0],n:a[1],c:a[2],a:a[3],lat:a[4],lng:a[5],m:a[6],t:a[7],x:a[8]||''}));
+const CAT={home:'Program',coffee:'Coffee and working',food:'Food and drinks',shop:'Shops and essentials',well:'Gym and spa',lovely:'Lovely bits'};
+const sv=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+const IC={home:sv('<path d="M4 11l8-7 8 7v9H4z"/>'),coffee:sv('<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h2a2.5 2.5 0 0 1 0 5h-2M8 3v3M13 3v3"/>'),food:sv('<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1-4 5-4 9h4"/>'),shop:sv('<path d="M5 8h14l1 13H4zM9 10V7a3 3 0 0 1 6 0v3"/>'),well:sv('<path d="M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10"/>'),lovely:sv('<path d="M12 21V11M12 14c-5 0-7-3-7-8 5 0 7 3 7 8zM12 12c0-5 2-7 7-7 0 5-2 7-7 7z"/>'),park:sv('<path d="M8 20V5h5a4.5 4.5 0 0 1 0 9H8"/>')};
+
+/* ===== Parking, from the City of Palo Alto downtown color zone map ===== */
+const X={A:[[-122.1653,37.44427],[-122.16422,37.44336],[-122.16276,37.44268],[-122.16153,37.4419]],H:[[-122.16468,37.4449],[-122.16341,37.44409],[-122.16215,37.4433],[-122.16091,37.4425]],E:[[-122.16407,37.44549],[-122.16282,37.4447],[-122.16155,37.4439],[-122.16031,37.44312]],R:[[-122.16348,37.44609],[-122.16223,37.44531],[-122.16095,37.44451],[-122.1597,37.44373]],B:[[-122.16289,37.44668],[-122.16163,37.44591],[-122.16037,37.44509],[-122.15912,37.44432]],F:[[-122.16226,37.44731],[-122.16101,37.44651],[-122.15977,37.44571],[-122.15852,37.44492]],W:[[-122.16166,37.44791],[-122.16041,37.44712],[-122.15914,37.44632],[-122.1579,37.44553]],K:[[-122.16108,37.4485],[-122.15982,37.44771]],C:[[-122.16049,37.4491],[-122.15923,37.44831],[-122.15796,37.44751],[-122.15674,37.44673]],T:[[-122.15987,37.44971],[-122.15862,37.44892]],S:[[-122.15928,37.45031],[-122.15802,37.44952],[-122.15677,37.44873],[-122.15552,37.44795]]};
+const mix=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+const at=(l,r,row,u,v)=>mix(mix(X[l][row],X[r][row],u),mix(X[l][row+1],X[r][row+1],u),v);
+const edge=(l,r,t)=>X[l].map((p,i)=>mix(p,X[r][i],t)), ring=(a,b)=>[...a,...b.slice().reverse(),a[0]];
+const eE=edge('E','R',.1),eB=edge('B','W',.06),eW=edge('W','C',.06),up=p=>[p[0]-.0006,p[1]+.00038];
+const ZONES={Purple:['#7E57A6',ring(X.A,eE)],Coral:['#E0633F',ring(eE,eB)],Lime:['#A8B820',ring([up(eB[0]),...eB],[up(eW[0]),...eW])],Blue:['#3E78B8',ring(eW,X.S)]};
+const LOTS=[
+['High/Alma South Garage','R','Purple','3h',at('A','H',1,.47,.47),'garage',1],['High/Alma North Garage','Q','Purple','Permit',at('A','H',0,.47,.46),'garage'],['Emerson/High Lot','O','Purple','2h',at('H','E',0,.5,.6),'lot'],['High/Hamilton Lot','P','Purple','2h',at('H','E',1,.27,.57),'lot'],
+['Emerson/Lytton Lot','A','Coral','2h',at('E','R',0,.33,.3),'lot'],['Emerson/Ramona Lot','N','Coral','2h',at('E','R',1,.35,.48),'lot'],['Ramona/University Garage','B','Coral','3h',at('R','B',1,.28,.51),'garage'],['Ramona/Lytton Lot','C','Coral','2h',at('R','B',0,.28,.44),'lot',2],['Civic Center Garage','CC','Coral','3h',at('R','B',2,.48,.45),'garage',1],
+['Bryant/Lytton Garage','S/L','Lime','3h',at('B','F',0,.4,.4),'garage',1],['Florence/Lytton Lot','F','Lime','2h',at('F','W',0,.25,.36),'lot'],['Lytton/Waverley Lot','K','Lime','2h',up(mix(X.F[0],X.W[0],.3)),'lot',1],['Hamilton/Waverley Lot','D','Lime','2h',at('F','W',1,.45,.62),'lot'],['Gilman/Bryant Lot','E','Lime','Permit',at('B','F',2,.72,.42),'lot'],['Gilman/Waverley Lot','G','Lime','Permit',at('F','W',2,.27,.48),'lot'],
+['Lytton/Kipling Lot','T','Blue','2h',at('W','K',0,.6,.3),'lot',1],['Cowper/Hamilton Lot','H','Blue','2h',at('W','C',1,.67,.69),'lot'],['Webster/Cowper Garage','W/C','Blue','3h',at('C','S',1,.5,.48),'garage',1],['525 University private garage','','Blue','$',at('C','T',0,.38,.45),'garage']];
+const CITY='https://www.paloalto.gov/Departments/Transportation/Parking/Parking-Programs/Downtown-Color-Zone-Parking';
+
+/* ===== Small helpers ===== */
+const $=s=>document.querySelector(s), esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const app=$('#app'), wide=()=>innerWidth>820, q=new URLSearchParams(location.search);
+const mins=m=>m?m+' min':'You are here';
+let cat='all', close5=false, parking=false, sel=null, map=null, marks={}, lotMarks=[];
+const shown=()=>P.filter(p=>p.id==='b49'||((cat==='all'||p.c===cat)&&(!close5||p.m<=5)));
+
+function view(v){app.dataset.view=v;const t=(v==='map'&&wide())?'places':v;
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===t));
+ $('#places').hidden=v==='plan';$('#plan').hidden=v!=='plan';if(map)setTimeout(()=>map.resize(),0);if(v==='plan')centerDay()}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)view(b.dataset.v)};
+
+function chips(){const c=[['all','All'],['coffee','Coffee'],['food','Food'],['shop','Shops'],['well','Gym and spa'],['lovely','Lovely bits'],['home','Program']];
+ $('#chips').innerHTML=c.map(([k,l])=>`<button data-c="${k}" aria-pressed="${cat===k}">${IC[k]||''}${l}</button>`).join('')+`<button data-five aria-pressed="${close5}">Within 5 min</button><button data-park aria-pressed="${parking}">${IC.park}Parking</button>`}
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if('park' in b.dataset){parking=!parking;setParking();if(parking&&!wide())view('map')}else if('five' in b.dataset)close5=!close5;else cat=b.dataset.c;
+ const x=$('#chips').scrollLeft;chips();$('#chips').scrollLeft=x;list();sync()};
+function list(){const s=shown();$('#places').innerHTML=Object.keys(CAT).map(k=>{const r=s.filter(p=>p.c===k).sort((a,b)=>a.m-b.m);if(!r.length||(k==='home'&&cat!=='all'&&cat!=='home'))return'';
+ return`<h2>${CAT[k]}</h2>`+r.map(p=>`<button class="row" data-id="${p.id}"><b>${esc(p.n)}</b><span class="t">${p.m?mins(p.m):'Start'}</span><span>${esc(p.t)}</span></button>`).join('')}).join('')}
+$('#places').onclick=e=>{const b=e.target.closest('.row');if(b){if(!wide())view('map');pick(b.dataset.id,true)}};
+
+function pick(id,fly){const p=P.find(p=>p.id===id);if(!p)return;clearSel();sel=id;
+ const dest=encodeURIComponent((p.id==='b49'?'':p.n+', ')+p.a+', Palo Alto, CA'),car=p.m>40;
+ card(`<h2>${esc(p.n)}</h2><p class="walk">${p.m?(car?p.m+' min walk from B49, better by car':p.m+' min walk from B49'):'You are here'}</p><p>${esc(p.t)}</p>${p.x?`<p>${p.x}</p>`:''}<p class="addr">${esc(p.a)}</p>
+ <div class="go"><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=${car?'driving':'walking'}">Google Maps</a><a target="_blank" rel="noopener" href="https://maps.apple.com/?daddr=${dest}&dirflg=${car?'d':'w'}">Apple Maps</a></div>`);
+ if(marks[id]){marks[id].getElement().classList.add('on');sync()}
+ if(map&&fly)setTimeout(()=>{map.resize();map.easeTo({center:[p.lng,p.lat],zoom:Math.max(map.getZoom(),16),offset:[0,wide()?-40:-120],duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:600})},30)}
+function card(h){const c=$('#card');c.innerHTML='<button class="x" aria-label="Close">&times;</button>'+h;c.hidden=false;c.scrollTop=0}
+function clearSel(){sel=null;document.querySelectorAll('.pin.on,.lot.on').forEach(e=>e.classList.remove('on'))}
+$('#card').onclick=e=>{if(e.target.closest('.x')){$('#card').hidden=true;clearSel();sync()}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#card').hidden){$('#card').hidden=true;clearSel();sync()}});
+
+/* ===== Map ===== */
+const w=(a,b,c)=>['interpolate',['exponential',1.5],['zoom'],12,a,15,b,18,c],T=(...k)=>['match',['get','class'],k,true,false];
+const L=(id,sl,type,paint,filter,layout,minzoom)=>Object.assign({id,type,source:'o','source-layer':sl,paint},filter&&{filter},layout&&{layout},minzoom&&{minzoom});
+const rl={'line-cap':'round','line-join':'round'},big=T('primary','secondary','tertiary','trunk','motorway'),small=T('minor','service');
+const STYLE={version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{o:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers:[
+{id:'bg',type:'background',paint:{'background-color':'#F4EEDF'}},
+L('campus','landuse','fill',{'fill-color':'#E9E6D0'},T('university','college','school')),
+L('green','landcover','fill',{'fill-color':'#BFCDAE','fill-opacity':.75},T('grass','wood')),
+L('park','park','fill',{'fill-color':'#B7C8A6','fill-opacity':.8}),
+L('pitch','landuse','fill',{'fill-color':'#B7C8A6'},T('pitch','cemetery','track')),
+L('water','water','fill',{'fill-color':'#BFCED6'}),L('stream','waterway','line',{'line-color':'#BFCED6','line-width':1.6}),
+L('bld','building','fill',{'fill-color':'#E6DCC6','fill-outline-color':'#D8CCB2'},null,null,14),
+L('path','transportation','line',{'line-color':'#CFC3A8','line-width':1.2,'line-dasharray':[2,2]},T('path'),null,15),
+L('minC','transportation','line',{'line-color':'#DDD2BB','line-width':w(.6,5,26)},small,rl),L('majC','transportation','line',{'line-color':'#D3C6AB','line-width':w(2,9,36)},big,rl),
+L('min','transportation','line',{'line-color':'#FFFDF8','line-width':w(.4,3.6,23)},small,rl),L('maj','transportation','line',{'line-color':'#FFFDF8','line-width':w(1.4,7,32)},big,rl),
+L('rail','transportation','line',{'line-color':'#A08F92','line-width':1.6},T('rail')),L('rail2','transportation','line',{'line-color':'#A08F92','line-width':6,'line-dasharray':[.25,1.6]},T('rail'),null,14),
+L('names','transportation_name','symbol',{'text-color':'#6A4B52','text-halo-color':'#FFFDF8','text-halo-width':1.6},null,{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'symbol-placement':'line','text-size':['interpolate',['linear'],['zoom'],13,10,17,14],'symbol-spacing':320},13.5)]};
+function startMap(){
+ if(!window.maplibregl){$('#mapfail').hidden=false;return}
+ try{map=new maplibregl.Map({container:'map',style:STYLE,center:[-122.1617,37.4445],zoom:wide()?15.9:15.4,minZoom:12,maxZoom:18.5,dragRotate:false,pitchWithRotate:false,attributionControl:{compact:true}})}
+ catch(e){map=null;$('#mapfail').hidden=false;return}
+ map.touchZoomRotate&&map.touchZoomRotate.disableRotation();
+ map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+ map.addControl(new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:false,fitBoundsOptions:{maxZoom:16.5}}),'top-right');
+ for(const p of P){const b=document.createElement('button');b.className='pin '+p.c;b.setAttribute('aria-label',p.n+(p.m?', '+p.m+' minute walk':''));
+  if(p.id==='b49')b.textContent='B49';else{b.classList.remove('home');b.innerHTML=IC[p.c]+'<i>'+esc(p.n)+'</i>'}
+  b.onclick=e=>{e.stopPropagation();pick(p.id)};marks[p.id]=new maplibregl.Marker({element:b}).setLngLat([p.lng,p.lat]).addTo(map)}
+ for(const l of LOTS){const b=document.createElement('button');b.className='lot'+(l[3]==='Permit'?' permit':'');b.textContent=l[3]==='Permit'?'P permit':'P '+l[3];b.setAttribute('aria-label',l[0]);b.onclick=e=>{e.stopPropagation();lot(l,b)};lotMarks.push(new maplibregl.Marker({element:b}).setLngLat(l[4]))}
+ map.on('load',()=>{map.addSource('z',{type:'geojson',data:{type:'FeatureCollection',features:Object.values(ZONES).map(z=>({type:'Feature',properties:{c:z[0]},geometry:{type:'Polygon',coordinates:[z[1]]}}))}});
+  const v={visibility:parking?'visible':'none'};map.addLayer({id:'zf',type:'fill',source:'z',layout:v,paint:{'fill-color':['get','c'],'fill-opacity':.27}},'names');map.addLayer({id:'zl',type:'line',source:'z',layout:v,paint:{'line-color':['get','c'],'line-width':2}},'names')});
+ const zoom=()=>{const z=map.getZoom(),c=$('#map').classList;c.toggle('near',z>=17);c.toggle('far',z<15)};map.on('zoom',zoom);zoom();
+ map.on('click',()=>{if(sel){$('#card').hidden=true;clearSel();sync()}});sync()}
+function sync(){if(!map)return;const s=new Set(shown().map(p=>p.id));for(const id in marks)marks[id].getElement().style.display=(s.has(id)||id===sel)&&(!parking||id==='b49'||cat!=='all'||id===sel)?'':'none'}
+function setParking(){$('#signs').hidden=!parking;lotMarks.forEach(m=>parking?m.addTo(map):m.remove());
+ if(map&&map.getLayer&&map.getLayer('zf'))['zf','zl'].forEach(l=>map.setLayoutProperty(l,'visibility',parking?'visible':'none'));
+ clearSel();if(parking){card(`<h2>Parking downtown</h2><p>Free, but timed. The limits run Monday to Friday, 8 AM to 5 PM, except holidays.</p><ul><li>On the street: 2 hours.</li><li>City lots: 2 hours. City garages: 3 hours, outside the permit areas.</li><li>One zone, once a day. After you leave a color zone you cannot park in that color again until tomorrow, even in a different spot.</li><li>Staying all day? Buy a day permit at City Hall or in one of the bigger garages.</li></ul><div class="key">${Object.entries(ZONES).map(([k,z])=>`<span style="--k:${z[0]}">${k}</span>`).join('')}</div><p><a href="${CITY}" target="_blank" rel="noopener">Check the city's current rules</a></p>`);
+  if(map)map.easeTo({center:wide()?[-122.1605,37.4457]:[-122.1608,37.4447],zoom:wide()?15.8:14.7})}else $('#card').hidden=true}
+function lot(l,b){clearSel();b.classList.add('on');const k=l[3];
+ card(`<h2>${l[0]}</h2><p class="walk">${k==='Permit'?'Permit holders only':k==='$'?'Private, paid':'Free for '+k[0]+' hours'}</p><p>${k==='$'?'This one is not run by the city. Check the rate at the entrance.':k==='Permit'?'Not for a quick stop on weekdays. Choose a 2 or 3 hour spot instead.':l[6]===1?'Some spaces are for permit holders, so check the sign at your space.':l[6]===2?'Some spaces are for senior permits, so check the sign at your space.':'No permit needed for a short stop.'}</p><p>${k==='$'?'':`City ${l[5]} ${l[1]}, in the ${l[2]} zone. Limits run Monday to Friday, 8 AM to 5 PM, except holidays.`}</p><p><b>Follow the posted sign if it says anything different.</b></p><p><a href="${CITY}" target="_blank" rel="noopener">Check the city's current rules</a></p>`)}
+
+/* ===== Schedule ===== */
+const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wd=d=>WD[new Date(Date.UTC(YEAR,0,d)).getUTCDay()];
+function now(){if(q.get('day')){const m=q.get('day').match(/(\d+)-(\d+)-(\d+)/);if(m)return{y:+m[1],mo:+m[2],d:+m[3]}}
+ const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return{y:+p.year,mo:+p.month,d:+p.day}}
+function phase(){const n=now(),v=n.y*1e4+n.mo*100+n.d,a=YEAR*1e4+100;return v<a+FIRST?['before']:v>a+LAST?['after']:['on',n.d]}
+const dayOf=s=>{const m=String(s||'').match(/jan\w*\.?\s*(\d{1,2})/i)||String(s||'').match(/^0?1[\/-](\d{1,2})/)||String(s||'').match(/-01-(\d{2})/);return m?+m[1]:0};
+function tm(s){s=String(s||'').trim();if(/^noon$/i.test(s))return 720;if(/^midnight$/i.test(s))return 1440;const m=s.match(/^(\d{1,2})(?:[:.](\d\d))?(?::\d\d)?\s*([ap])?/i);if(!m)return null;let h=+m[1];const x=(m[3]||'').toLowerCase();if(x==='p'&&h<12)h+=12;else if(x==='a'&&h===12)h=0;else if(!x&&h>0&&h<7)h+=12;return h*60+(+m[2]||0)}
+const ft=t=>{t%=1440;const h=Math.floor(t/60),m=t%60;return(h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' AM':' PM')};
+const yes=s=>/^(y|yes|true)$/i.test(String(s||'').trim());
+const SAMPLE={sample:true,updated:'',today:{10:'settle in, say hello at B49, then the welcome dinner at 7. (sample)',11:'kickoff at 9:30, a working session after lunch, then the afternoon is yours. (sample)',12:'a morning session here, then the train up to San Francisco for dinner. (sample)'},rows:[]};
+let data=null,day=null,checked='',stale=false;
+function build(S,T,G){const o={sample:false,updated:'',today:{},rows:[]};
+ for(const r of S){if(!yes(r[8])||!r[3])continue;const d=dayOf(r[0]);if(d<FIRST||d>LAST)continue;const a=tm(r[1]);let b=tm(r[2]);if(a!=null&&b!=null&&b<a)b+=1440;
+  o.rows.push({d,a,b,n:r[3],w:r[4]||'',k:(r[5]||'').toLowerCase(),x:/^exp/i.test(r[6]||''),c:/san fran|^sf$/i.test(r[7]||'')?'San Francisco':'Palo Alto',o:r[9]||'',e:dayOf(r[10])})}
+ for(const r of T){const d=dayOf(r[0]);if(d&&r[1])o.today[d]=r[1].trim()}
+ for(const r of G){if(/^last/i.test(r[0]||''))o.updated=r[1]||'';if(/^sample/i.test(r[0]||''))o.sample=yes(r[1])}return o}
+async function tab(n){const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(n)}&_=${Date.now()}`,{credentials:'omit',cache:'no-store'});
+ const t=await r.text(),j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));if(j.status==='error')throw 0;
+ return j.table.rows.map(r=>r.c.map(c=>c?String(c.f!=null?c.f:c.v!=null?c.v:''):''))}
+async function load(){try{const[S,T,G]=await Promise.all(['Schedule','Today','Settings'].map(tab));data=build(S,T,G);stale=false;checked=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});try{localStorage.setItem('onfoot',JSON.stringify(data))}catch(e){}}
+ catch(e){if(!data){try{data=JSON.parse(localStorage.getItem('onfoot'))}catch(e){}}stale=!!data&&!data.offline;if(!data)data=Object.assign({offline:true},SAMPLE)}
+ render()}
+const upd=()=>{const m=data.updated.match(/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/);if(!m)return data.updated;const d=new Date(Date.UTC(+m[1],m[2]-1,+m[3]));return d.toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'})+', '+ft(m[4]*60+ +m[5])};
+const rowsOf=d=>data.rows.filter(r=>r.d===d).sort((a,b)=>(a.a??9999)-(b.a??9999)||(a.b??9999)-(b.b??9999));
+const ends=r=>{const x=r.filter(e=>e.x);let l=null;for(const e of x)if(!l||(e.b??e.a??0)>=(l.b??l.a??0))l=e;return l};
+function render(){const[ph,n]=phase();if(day==null)day=ph==='on'?n:FIRST;
+ let h;if(ph==='before')h=`<p class="plan">We start ${wd(FIRST)}, January ${FIRST}. Until then, have a look around.</p>`;
+ else if(ph==='after')h='<p class="plan">That is the end of the program. The map is yours to keep.</p>';
+ else{const r=rowsOf(n),x=r.filter(e=>e.x),l=ends(r);let m=(data.today[n]||'').replace(/^today,?\s+the plan is:?\s*(\.\.\.|…)?\s*/i,'');
+  h=m?`<p class="plan">Today the plan is ${esc(m)}</p>`:x.length?`<p class="plan">Today the plan is ${esc(x.map(e=>e.n).join(', then '))}.</p>`:r.length?'<p class="plan">Today the plan is up to you. Nothing is expected.</p>':'<p class="plan">Today\'s plan is on its way.</p>';
+  if(x.length)h+='<ul aria-label="Expected today">'+x.map(e=>`<li><span>${e.a!=null?ft(e.a):'Time to come'}</span><b>${esc(e.n)}${e.e===n?'<span class="upd">Updated</span>':''}</b></li>`).join('')+'</ul>';
+  if(l&&l.c==='San Francisco')h+=`<p class="ends">Today ends in San Francisco${l.b!=null?' around '+ft(l.b):''}.</p>`}
+ const u=upd();h+=`<p class="stamp">${data.sample?'<span class="sample">Sample schedule</span>':''}<span>${stale?'Could not refresh. Showing the last plan this phone saw.':u?'Last updated '+esc(u):checked?'Checked at '+checked:'Live schedule not connected yet'}</span><button data-r>Refresh</button></p>`;
+ $('#today').innerHTML=h;
+ $('#days').innerHTML=Array.from({length:LAST-FIRST+1},(_,i)=>FIRST+i).map(d=>`<button role="tab" data-d="${d}" class="${ph==='on'&&d===n?'now':''}" aria-selected="${d===day}" aria-label="${wd(d)}, January ${d}">${wd(d).slice(0,3)}<b>${d}</b></button>`).join('');
+ drawDay(ph==='on'?n:0)}
+$('#today').onclick=e=>{if(e.target.closest('[data-r]')){e.target.textContent='Refreshing';load()}};
+$('#days').onclick=e=>{const b=e.target.closest('button');if(b){day=+b.dataset.d;const x=$('#days').scrollLeft;render();$('#days').scrollLeft=x;centerDay()}};
+function centerDay(){const b=$('#days [aria-selected=true]'),s=$('#days');if(b)s.scrollLeft=b.offsetLeft-s.clientWidth/2+27}
+function where(e){if(!e.w)return'';const p=P.find(p=>e.w.toLowerCase().includes(p.n.toLowerCase())||(p.id==='caltrain'&&/caltrain/i.test(e.w)));
+ return p&&e.c==='Palo Alto'?`<a href="#" data-p="${p.id}">${esc(e.w)}</a>`:/\d/.test(e.w)?`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.w+', '+e.c+', CA')}">${esc(e.w)}</a>`:esc(e.w)}
+function drawDay(today){const r=rowsOf(day),x=r.filter(e=>e.x&&e.a!=null),f=x[0],l=ends(r);
+ let h=`<h2>${wd(day)}, January ${day}</h2>`;
+ if(!r.length){$('#day').innerHTML=h+'<p class="empty">Details coming. This day will fill in as plans are set.</p>';return}
+ h+=f?`<p class="span">Starts ${ft(f.a)}${f.w?' at '+esc(f.w.split(',')[0]):''}. Ends ${l.b!=null?ft(l.b):'time to come'} in ${l.c}.</p>`:'<p class="span">Nothing is expected today. Everything here is optional.</p>';
+ if(l&&l.c==='San Francisco')h+='<span class="sf">Ends in San Francisco</span>';
+ h+='<p class="key2"><span>Expected</span><span class="o">Optional</span><span class="f">Free time</span></p>';
+ const out=[],home=e=>!e||e.c==='Palo Alto';let cur=null,prev=null;
+ const free=(a,b,p)=>out.push(`<li><time>${ft(a)}${b?`<small>to ${ft(b)}</small>`:''}</time><div class="ev free"><h3>${b?'Free time':'The rest of the evening is yours'}</h3><p>${home(p)?'<a href="#" data-map>Find something nearby</a>':'You are in the city, so make plans with friends.'}</p></div></li>`);
+ for(const e of r){const fr=/^free/.test(e.k);
+  if(cur!=null&&e.a!=null&&e.a-cur>=60&&!fr)free(cur,e.a,prev);
+  const din=e.k==='dinner';
+  out.push(`<li><time>${e.a!=null?ft(e.a):'Time to come'}${e.b!=null?`<small>to ${ft(e.b)}</small>`:''}</time><div class="ev ${fr?'free':e.x?'must'+(din?' dinner':''):''}">${fr?'':`<p class="tag">${e.x?(din?'Dinner, everyone is expected':'Expected'):'Optional'}</p>`}<h3>${esc(e.n)}${today===day&&e.e===day?'<span class="upd">Updated</span>':''}</h3>${e.w?`<p>${where(e)}</p>`:''}${e.o?`<p>${esc(e.o)}</p>`:''}</div></li>`);
+  if(e.b!=null)cur=Math.max(cur??0,e.b);else if(e.a!=null)cur=null;prev=e}
+ if(cur!=null&&cur<=1320&&!/^free/.test(prev.k))free(cur,0,prev);
+ $('#day').innerHTML=h+'<ol id="list">'+out.join('')+'</ol>'}
+$('#day').onclick=e=>{const a=e.target.closest('[data-p],[data-map]');if(!a)return;e.preventDefault();if(!wide())view('map');if(a.dataset.p)pick(a.dataset.p,true)};
+
+view(wide()?'places':'map');chips();list();load();
+addEventListener('resize',()=>{if(wide()&&app.dataset.view==='map')view('places')});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});setInterval(()=>{if(!document.hidden)load()},120000);
+</script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" onload="startMap()" onerror="startMap()"></script>
+</body>
+</html>
