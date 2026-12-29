@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#6E1F35">
 <title>Palo Alto, On Foot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
 :root{--cream:#F7F2E6;--paper:#FFFDF8;--line:#DDD3BD;--lead:#6E1F35;--ink:#3B1720;--soft:#6F5860;--blue:#C5DBFF;--sage:#B7C8A6;--sagepale:#E6ECDD;--sagedeep:#4C6245;
@@ -21,7 +21,9 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
 #app{height:100dvh;display:grid;grid-template-columns:minmax(380px,440px) minmax(0,1fr)}
 #side{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
 #top{background:var(--lead);color:var(--cream);padding:calc(18px + env(safe-area-inset-top)) 22px 20px}
-#top h1{font:400 21px/1.1 var(--display);margin:0;color:var(--blue)}
+#top{position:relative;padding-bottom:0}#art{display:block;height:92px;width:calc(100% + 44px);margin:14px -22px 0}
+#top h1{font:400 21px/1.1 var(--display);margin:0;color:var(--blue);display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px}
+#top h1 i{font:italic 500 16px/1.1 var(--body);white-space:nowrap}
 #today{margin-top:14px}
 #today .plan{font:400 25px/1.22 var(--display);margin:0;text-wrap:pretty}
 #today ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;font-size:15px}
@@ -41,8 +43,10 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
 #chips svg{width:16px;height:16px}
 .panel{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:0 18px calc(28px + env(safe-area-inset-bottom))}
 #places h2{font:400 20px/1.2 var(--display);margin:24px 0 4px}
-.row{display:grid;grid-template-columns:1fr auto;gap:2px 14px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 4px}
-.row b{font-weight:600}.row span{font-size:14.5px;color:var(--soft);line-height:1.42}.row .t{grid-row:1/3;grid-column:2;color:var(--lead);font-weight:600;white-space:nowrap}
+.row{display:grid;grid-template-columns:34px 1fr auto;gap:2px 12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 4px}
+.row b{font-weight:600}.row span{font-size:14.5px;color:var(--soft);line-height:1.42}.row .t{grid-row:1;grid-column:3;color:var(--lead);font-weight:600;white-space:nowrap}
+.row b{grid-column:2}.row .d{grid-column:2/4;grid-row:2}
+.dot{grid-row:1/3;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--k);color:var(--kt);margin-top:2px}.dot svg{width:17px;height:17px}
 .row:hover b{text-decoration:underline;text-underline-offset:3px}
 #mapbox{position:relative;min-height:0}
 #map{isolation:isolate;position:absolute!important;inset:0;overflow:hidden;background:#F4EEDF}
@@ -58,12 +62,44 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
 .lot{height:26px;border-radius:5px;border:2px solid var(--paper);background:var(--lead);color:#fff;font:700 12.5px/1 var(--body);padding:0 6px;z-index:2}
 .lot.permit{background:#8E7F83}.lot.on{outline:3px solid var(--lead);z-index:5}
 .maplibregl-marker{cursor:pointer}
-#signs{z-index:10;position:absolute;top:12px;left:12px;right:60px;margin:auto;width:fit-content;background:var(--blue);color:var(--lead);font-weight:600;font-size:14px;padding:8px 14px;border-radius:6px}
+#signs{z-index:10;position:absolute;top:12px;left:88px;right:60px;margin:auto;width:fit-content;background:var(--blue);color:var(--lead);font-weight:600;font-size:14px;padding:8px 14px;border-radius:6px}
 #card{z-index:20;position:absolute;left:16px;bottom:34px;width:min(390px,calc(100% - 32px));max-height:72%;overflow:auto;background:var(--paper);border-radius:10px;padding:18px 20px 20px;box-shadow:0 6px 28px rgba(59,23,32,.24)}
-#card h2{font:400 23px/1.15 var(--display);margin:0 40px 0 0}
+#card h2{font:400 24px/1.15 var(--display);margin:0 40px 0 0}
+#card .band{position:relative;margin:-18px -20px 14px;height:58px;background:var(--k);color:var(--kt);overflow:hidden;display:flex;align-items:center;padding:0 20px;font-weight:600;font-size:15px}
+@media(min-width:821px){#card{left:92px!important}}
+#card .band svg{position:absolute;right:62px;top:-16px;width:96px;height:96px;opacity:.28;stroke-width:1.3}#card .band~h2{margin-right:0}.x.on{color:var(--kt)}
+#go{position:absolute;left:0;right:0;bottom:38px;z-index:12;display:flex;justify-content:center;gap:10px;pointer-events:none;padding:0 10px}
+#go button{pointer-events:auto;border:0;border-radius:27px;min-height:54px;padding:0 20px 0 17px;background:var(--lead);color:var(--cream);font-weight:700;font-size:16px;display:flex;align-items:center;gap:9px;white-space:nowrap;box-shadow:0 5px 20px rgba(59,23,32,.34)}
+#go svg{width:22px;height:22px;color:var(--blue)}
+#tools{position:absolute;left:12px;top:12px;z-index:9;display:grid;gap:7px}
+#tools button{width:66px;min-height:52px;border:0;border-radius:10px;background:var(--paper);box-shadow:0 1px 6px rgba(59,23,32,.22);font-size:13px;font-weight:600;line-height:1.15;padding:6px 2px 5px;display:grid;justify-items:center;gap:2px}
+#tools svg{width:21px;height:21px;color:var(--lead)}#tools button[aria-pressed=true]{background:var(--lead);color:var(--cream)}#tools button[aria-pressed=true] svg{color:var(--blue)}
+.pin.help{background:var(--paper);color:var(--lead);border-color:var(--lead)}
+.wx{margin:8px 0 0;font-size:15px;color:var(--blue);display:flex;gap:8px;align-items:flex-start}.wx svg{flex:none;width:19px;height:19px;margin-top:2px}.wx button{background:none;border:0;padding:0;text-align:left;color:inherit;text-decoration:underline;text-decoration-color:rgba(197,219,255,.45);text-underline-offset:3px}
+.went{float:right;margin:-3px 0 0 10px;min-height:38px;border-radius:19px;border:1.5px dashed var(--lead);background:none;font-weight:700;font-size:14.5px;padding:0 14px;color:var(--lead)}.went[aria-pressed=true]{background:var(--blue);border-style:solid}
+.went.pop{animation:pop .45s}@keyframes pop{40%{transform:scale(1.22) rotate(-5deg)}}
+.trains{list-style:none;margin:12px 0 0!important;padding:0!important}.trains li{display:grid;grid-template-columns:84px 1fr auto;gap:10px;padding:9px 0;margin:0!important;border-bottom:1px solid var(--line);align-items:baseline}.trains b{font-size:17px}.trains span{color:var(--soft);font-size:15px}.trains .ex{color:var(--lead);font-weight:700}
+.seg.sm{margin-top:-8px}.seg.sm button{min-height:38px;font-size:14.5px;border-color:var(--line)}.seg.sm button[aria-pressed=true]{background:var(--blue);color:var(--lead);border-color:var(--blue)}
+.tip{background:var(--sagepale);border-radius:8px;padding:10px 13px}
+.sky{height:74px;margin:14px -20px 0;background:linear-gradient(90deg,#C5DBFF,#F7E3C4 38%,#E9A98F 66%,#A8586A 86%,#6E1F35);position:relative}.sky::after{content:"";position:absolute;width:34px;height:34px;border-radius:50%;background:#FFF6DF;left:62%;top:22px;box-shadow:0 0 26px 10px rgba(255,240,205,.75)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-top:12px}.two b{display:block;font:400 22px/1.2 var(--display)}.two span{font-size:14px;color:var(--soft)}
+.spots{list-style:none;margin:14px 0 0!important;padding:0!important}.spots li{margin:0!important;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center}.spots button{flex:1;display:grid;grid-template-columns:32px 1fr;gap:2px 12px;text-align:left;background:none;border:0;padding:11px 0}.spots .dot{grid-row:1/3;margin:0}.spots span{font-size:14.5px;color:var(--soft);line-height:1.4}.spots a{flex:none;font-weight:700;border:1.5px solid var(--lead);border-radius:6px;padding:9px 14px;text-decoration:none}
+.sos{display:block;background:var(--lead);color:var(--cream);text-decoration:none;font-weight:700;text-align:center;border-radius:8px;padding:14px;margin-top:12px;font-size:17px}
+#size{display:block;width:100%;height:150px;margin-top:10px}
+#stamps h2{font:400 25px/1.15 var(--display);margin:20px 0 4px}#stamps p{margin:4px 0 0}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:16px 10px;margin-top:18px}
+.stp{background:none;border:0;padding:0;display:grid;justify-items:center;gap:6px;font-size:13px;line-height:1.25;color:var(--soft);align-content:start}
+.stp svg{width:78px;height:92px}.stp.got{color:var(--ink);font-weight:600}.stp.got svg.s{filter:drop-shadow(0 2px 3px rgba(59,23,32,.25));transform:rotate(var(--r))}
+.credit{font-size:13px;color:var(--soft);margin:26px 4px 0}
+.seg{display:flex;gap:6px;margin:12px 0 16px}.seg button{flex:1;min-height:46px;border-radius:8px;border:1.5px solid var(--lead);background:none;font-weight:700}.seg button[aria-pressed=true]{background:var(--lead);color:var(--cream)}
+#card h3{font:400 21px/1.2 var(--display);margin:0}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:12px 0 6px;background:var(--sage)}.bar i{background:var(--lead)}
+.legend{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+#card ol{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}#card ol button{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:2px 0;font-weight:600}#card ol .dot{grid-row:auto;margin:0}
+#card .go button{flex:1;font-weight:600;font-size:15px;padding:11px 8px;border-radius:6px;border:1.5px solid var(--lead);background:none}
 #card .walk{margin:4px 0 0;color:var(--lead);font-weight:600}
 #card p{margin:10px 0 0}#card .addr{font-size:14.5px;color:var(--soft)}
-#card .go{display:flex;gap:8px;margin-top:14px}
+#card .go{display:flex;gap:8px;position:sticky;margin:12px -20px -20px;padding:8px 20px 16px;background:var(--paper);bottom:-20px}
 #card .go a{flex:1;text-align:center;text-decoration:none;font-weight:600;font-size:15px;padding:11px 8px;border-radius:6px;border:1.5px solid var(--lead)}
 #card .go a:first-child{background:var(--lead);color:var(--paper)}
 #card ul{margin:10px 0 0;padding-left:19px}#card li{margin:5px 0}
@@ -93,9 +129,10 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
 .empty{border:1.5px dashed var(--line);border-radius:8px;padding:20px;margin-top:18px;color:var(--soft)}
 .maplibregl-ctrl-group{border-radius:8px!important}
 @media(max-width:820px){
+ #art{height:66px;width:calc(100% + 36px);margin:2px -18px 0}
  #app{display:flex;flex-direction:column}
  #side{border:0;flex:none}
- #top{padding:calc(12px + env(safe-area-inset-top)) 18px 13px}
+ #top{padding:calc(12px + env(safe-area-inset-top)) 18px 0}
  #top h1{font-size:17px}#today{margin-top:7px}#today .plan{font-size:20px}
  .stamp{margin-top:7px}#today .ends{margin-top:7px;font-size:14.5px}#today ul{margin-top:8px;gap:3px;font-size:14.5px}
  #tabs .m{display:block}
@@ -104,30 +141,63 @@ button,a{font:inherit;color:inherit}button{cursor:pointer}
  [data-view=map] .panel{display:none}
  [data-view=map] #today ul,[data-view=map] #today .ends{display:none}
  [data-view=map] #today .plan{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
- [data-view=places] #side,[data-view=plan] #side{flex:1}
- [data-view=places] #mapbox,[data-view=plan] #mapbox{display:none}
- [data-view=places] #today ul,[data-view=places] #today .ends{display:none}
- [data-view=plan] #side{overflow-y:auto}[data-view=plan] #plan{overflow:visible;flex:none}
- #card{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-height:58%}
+ [data-view=places] #side,[data-view=plan] #side,[data-view=stamps] #side{flex:1}
+ #mapbox:has(#card:not([hidden])) #tools{display:none}#mapbox:has(#card:not([hidden])) #signs{left:12px}
+ #tools button{width:58px;min-height:48px;font-size:12.5px}#tools{left:8px;top:8px;gap:6px}#go{gap:8px}#go button{font-size:15px;padding:0 15px 0 12px;min-height:50px}#go svg{width:19px;height:19px}#tabs button{font-size:15px}.wx{margin-top:5px;font-size:14.5px}
+ [data-view=places] #mapbox,[data-view=plan] #mapbox,[data-view=stamps] #mapbox{display:none}
+ [data-view=places] #today ul,[data-view=places] #today .ends,[data-view=stamps] #today ul,[data-view=stamps] #today .ends{display:none}
+ [data-view=plan] #side,[data-view=stamps] #side{overflow-y:auto}[data-view=plan] #plan,[data-view=stamps] #stamps{overflow:visible;flex:none}
+ #card{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-height:68%}
+ #card ol{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px}#card ol button{width:auto;grid-template-columns:28px auto;gap:8px;font-size:15px}#card ol .dot{width:28px;height:28px}#card .seg{margin:10px 0 12px}#card .seg button{min-height:44px}#card .bar{margin-top:10px}
 }
-[data-view=plan] #chips{display:none}
+[data-view=plan] #chips,[data-view=stamps] #chips{display:none}
+#hello{width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:16px;overflow:auto;background:var(--lead);color:var(--cream);box-shadow:0 18px 60px rgba(59,23,32,.5)}
+#hello::backdrop{background:rgba(59,23,32,.55)}
+#hello[open]{animation:hi .45s cubic-bezier(.2,.8,.2,1)}@keyframes hi{from{opacity:0;transform:translateY(24px)}}
+#hello .in{padding:26px 26px 0}#hello p{margin:0}
+#hello .n{color:var(--blue);font-weight:600;font-size:15px}
+#hello h2{font:400 38px/1.08 var(--display);margin:8px 0 20px;text-wrap:balance}
+#hello dl{margin:0;display:grid;grid-template-columns:72px 1fr;gap:10px 12px;font-size:16px;line-height:1.4}
+#hello dt{color:#E9CDD3}#hello dd{margin:0;font-weight:600}
+#hello .b{display:flex;gap:10px;margin:24px 0 20px}
+#hello button{flex:1;min-height:48px;border-radius:24px;border:1.5px solid var(--blue);background:none;color:var(--blue);font-weight:600}
+#hello .go{background:var(--blue);color:var(--lead)}
+#hello :focus-visible{outline-color:var(--cream)}
+#hello svg{display:block;width:100%;height:auto}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div id="app" data-view="map">
  <section id="side">
-  <header id="top"><h1>Palo Alto, On Foot</h1><div id="today" aria-live="polite"><p class="plan">Loading today's plan</p></div></header>
+  <header id="top"><h1>Palo Alto, On Foot <i>MIT VentureWest</i></h1><div id="today" aria-live="polite"><p class="plan">Loading today's plan</p></div>
+  <svg id="art" viewBox="0 0 440 84" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+   <defs><g id="palm"><path d="M0 0C-1-14 1-26 0-38" stroke="#4B1022" stroke-width="2.4" fill="none"/><g fill="#B7C8A6"><path d="M0-38C-6-46-14-45-18-37C-12-41-6-40 0-38z"/><path d="M0-38C6-46 14-45 18-37C12-41 6-40 0-38z"/><path d="M0-38C-8-40-14-35-15-28C-10-34-5-36 0-38z"/><path d="M0-38C8-40 14-35 15-28C10-34 5-36 0-38z"/><path d="M0-38C-3-46-2-50 2-54C3-48 2-43 0-38z"/></g></g>
+   <g id="arc"><path d="M0 0V-14a5 5 0 0 1 10 0V0z" fill="#4B1022"/></g></defs>
+   <circle cx="352" cy="34" r="15" fill="#C5DBFF"/>
+   <path d="M0 66C40 44 82 56 124 48S210 36 262 50S370 40 440 54V84H0z" fill="#7C2A40"/>
+   <path d="M36 72L46 14L56 72z" fill="#8FA47F"/><path d="M30 72L46 34L62 72z" fill="#9DB08D"/>
+   <g fill="#F7F2E6"><path d="M84 40h92v36H84z"/><path d="M262 46h84v30h-84z"/></g>
+   <path d="M80 40l8-8h84l8 8zM258 46l7-7h78l7 7z" fill="#A8586A"/>
+   <path d="M206 20h20v56h-20z" fill="#EADFC8"/><path d="M203 20q13-20 26 0z" fill="#A8586A"/><path d="M211 27h10v12h-10z" fill="#4B1022"/>
+   <use href="#arc" x="92" y="76"/><use href="#arc" x="108" y="76"/><use href="#arc" x="124" y="76"/><use href="#arc" x="140" y="76"/><use href="#arc" x="156" y="76"/>
+   <use href="#arc" x="270" y="76"/><use href="#arc" x="286" y="76"/><use href="#arc" x="302" y="76"/><use href="#arc" x="318" y="76"/>
+   <use href="#palm" x="74" y="78"/><use href="#palm" x="190" y="78"/><use href="#palm" x="244" y="78"/><use href="#palm" x="362" y="78"/><use href="#palm" x="420" y="78"/><use href="#palm" x="12" y="78"/>
+   <g fill="#C5DBFF"><path d="M372 62h50q10 0 14 12h-64z"/></g><path d="M377 65h9v5h-9zM390 65h9v5h-9zM403 65h9v5h-9z" fill="#6E1F35"/>
+   <path d="M0 76H440V84H0z" fill="#4B1022"/></svg></header><dialog id="hello" aria-labelledby="hi-t"></dialog>
   <div id="tabs" role="tablist">
-   <button class="m" role="tab" data-v="map">Map</button><button role="tab" data-v="places">Places</button><button role="tab" data-v="plan">Itinerary</button>
+   <button class="m" role="tab" data-v="map">Map</button><button role="tab" data-v="places">Places</button><button role="tab" data-v="plan">Itinerary</button><button role="tab" data-v="stamps">Stamps</button>
   </div>
   <div id="chips" role="group" aria-label="Filter the map"></div>
   <div class="panel" id="places"></div>
   <div class="panel" id="plan" hidden><div id="days" role="tablist" aria-label="Days"></div><div id="day"></div></div>
+  <div class="panel" id="stamps" hidden></div>
  </section>
  <main id="mapbox"><div id="map" aria-label="Map of downtown Palo Alto"></div>
   <p id="mapfail" hidden>The map could not load on this connection. Every place is still in the Places tab, with directions.</p>
   <div id="signs" hidden>The street sign always wins. Read it before you leave the car.</div>
+  <div id="tools" role="group" aria-label="Map tools"></div>
+  <div id="go"><button id="break"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>30 minutes free</button><button id="meet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h12v8H9l-4 3v-3H4zM19 9h1v8h-1v3l-4-3h-4"/></svg>I have a meeting</button></div>
   <aside id="card" hidden></aside></main>
 </div>
 
@@ -187,11 +257,16 @@ const P=[
 ['hp','HP Garage','lovely','367 Addison Ave',37.44304,-122.15462,12,"The garage where Hewlett and Packard started out. It is on a quiet residential street, so look from the sidewalk."],
 ['elpaloalto','El Palo Alto Park','lovely','117 Palo Alto Ave',37.44737,-122.17006,13,"The old redwood the city is named after, standing right beside the train tracks."],
 ['cantor','Cantor Arts Center','lovely','328 Lomita Dr, Stanford',37.43301,-122.17088,24,"Free to visit, with a garden of Rodin bronzes outside. Lovely on a slow Sunday."],
-['sandhill','Sand Hill Road','lovely','2800 Sand Hill Rd, Menlo Park',37.42161,-122.21237,81,"The street where venture capital grew up. Kleiner Perkins moved in first, in 1972, and the rest followed. It looks like quiet office parks, which is part of the joke. They are private offices, so drive it once and say you did."]
+['sandhill','Sand Hill Road','lovely','2800 Sand Hill Rd, Menlo Park',37.42161,-122.21237,81,"The street where venture capital grew up. Kleiner Perkins moved in first, in 1972, and the rest followed. It looks like quiet office parks, which is part of the joke. They are private offices, so drive it once and say you did."],
+['oval','The Oval and Palm Drive','lovely','20 Palm Dr, Stanford',37.43016,-122.16935,24,"The front lawn of Stanford, at the end of a long avenue of palms. The best first look at the campus."],
+['hoover','Hoover Tower','lovely','550 Jane Stanford Way, Stanford',37.42761,-122.16697,30,"The tower you can see from everywhere. There is a gallery and a viewing deck, usually open on weekdays. Check before you go up."],
+['dish','The Dish','lovely','Stanford Dish trail',37.41013,-122.16109,65,"A paved loop through the hills behind campus, with the whole bay laid out below. In January the gates open at 6:30 AM and close at 5 PM. Bring water."],
+['urgent','Sutter Urgent Care','help','795 El Camino Real, Lee Building, Level 1',37.43973,-122.16124,8,"For things that cannot wait but are not an emergency. Walk-ins are welcome, 8 AM to 8 PM every day.",'<a href="tel:+16508532958">Call 650-853-2958</a>'],
+['er','Stanford Emergency Department','help','1199 Welch Rd',37.43435,-122.17777,33,"Open 24 hours, for anything serious. If it is life-threatening, call 911 instead of making your own way.",'<a href="tel:+16507235111">Call 650-723-5111</a>']
 ].map(a=>({id:a[0],n:a[1],c:a[2],a:a[3],lat:a[4],lng:a[5],m:a[6],t:a[7],x:a[8]||''}));
-const CAT={home:'Program',coffee:'Coffee and working',food:'Food and drinks',shop:'Shops and essentials',well:'Gym and spa',lovely:'Lovely bits'};
+const CAT={home:'Program',coffee:'Coffee and working',food:'Food and drinks',shop:'Shops and essentials',well:'Gym and spa',lovely:'Lovely bits',help:'Just in case'};
 const sv=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
-const IC={home:sv('<path d="M4 11l8-7 8 7v9H4z"/>'),coffee:sv('<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h2a2.5 2.5 0 0 1 0 5h-2M8 3v3M13 3v3"/>'),food:sv('<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1-4 5-4 9h4"/>'),shop:sv('<path d="M5 8h14l1 13H4zM9 10V7a3 3 0 0 1 6 0v3"/>'),well:sv('<path d="M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10"/>'),lovely:sv('<path d="M12 21V11M12 14c-5 0-7-3-7-8 5 0 7 3 7 8zM12 12c0-5 2-7 7-7 0 5-2 7-7 7z"/>'),park:sv('<path d="M8 20V5h5a4.5 4.5 0 0 1 0 9H8"/>')};
+const IC={home:sv('<path d="M4 11l8-7 8 7v9H4z"/>'),coffee:sv('<path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h2a2.5 2.5 0 0 1 0 5h-2M8 3v3M13 3v3"/>'),food:sv('<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1-4 5-4 9h4"/>'),shop:sv('<path d="M5 8h14l1 13H4zM9 10V7a3 3 0 0 1 6 0v3"/>'),well:sv('<path d="M3 9v6M7 6v12M17 6v12M21 9v6M7 12h10"/>'),lovely:sv('<path d="M12 21V11M12 14c-5 0-7-3-7-8 5 0 7 3 7 8zM12 12c0-5 2-7 7-7 0 5-2 7-7 7z"/>'),help:sv('<path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/>'),train:sv('<path d="M6 4h12v12H6zM6 11h12M9 16l-3 4M15 16l3 4M9.5 13.6h.01M14.5 13.6h.01"/>'),campus:sv('<path d="M3 20h18M5 20V10M10 20V10M14 20V10M19 20V10M3 10l9-6 9 6z"/>'),sun:sv('<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 4v4M4.5 9.5l2 2M19.5 9.5l-2 2"/>'),rain:sv('<path d="M7 14a4 4 0 0 1 .5-8A5 5 0 0 1 17 7a3.6 3.6 0 0 1 0 7zM8 17l-1 3M12.5 17l-1 3M17 17l-1 3"/>'),park:sv('<path d="M8 20V5h5a4.5 4.5 0 0 1 0 9H8"/>')};
 
 /* ===== Parking, from the City of Palo Alto downtown color zone map ===== */
 const X={A:[[-122.1653,37.44427],[-122.16422,37.44336],[-122.16276,37.44268],[-122.16153,37.4419]],H:[[-122.16468,37.4449],[-122.16341,37.44409],[-122.16215,37.4433],[-122.16091,37.4425]],E:[[-122.16407,37.44549],[-122.16282,37.4447],[-122.16155,37.4439],[-122.16031,37.44312]],R:[[-122.16348,37.44609],[-122.16223,37.44531],[-122.16095,37.44451],[-122.1597,37.44373]],B:[[-122.16289,37.44668],[-122.16163,37.44591],[-122.16037,37.44509],[-122.15912,37.44432]],F:[[-122.16226,37.44731],[-122.16101,37.44651],[-122.15977,37.44571],[-122.15852,37.44492]],W:[[-122.16166,37.44791],[-122.16041,37.44712],[-122.15914,37.44632],[-122.1579,37.44553]],K:[[-122.16108,37.4485],[-122.15982,37.44771]],C:[[-122.16049,37.4491],[-122.15923,37.44831],[-122.15796,37.44751],[-122.15674,37.44673]],T:[[-122.15987,37.44971],[-122.15862,37.44892]],S:[[-122.15928,37.45031],[-122.15802,37.44952],[-122.15677,37.44873],[-122.15552,37.44795]]};
@@ -210,41 +285,44 @@ const CITY='https://www.paloalto.gov/Departments/Transportation/Parking/Parking-
 /* ===== Small helpers ===== */
 const $=s=>document.querySelector(s), esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const app=$('#app'), wide=()=>innerWidth>820, q=new URLSearchParams(location.search);
-const DRIVE={equinox:7,sandhill:10};
+const KC={home:['#C5DBFF','#6E1F35'],coffee:['#6E1F35','#FFFDF8'],food:['#A8586A','#FFFDF8'],shop:['#C5DBFF','#3B1720'],well:['#4C6245','#FFFDF8'],lovely:['#B7C8A6','#3B1720'],help:['#FFFDF8','#6E1F35']},kc=c=>`--k:${KC[c][0]};--kt:${KC[c][1]}`;
+const DRIVE={equinox:7,sandhill:10,dish:9,er:6};
 const mins=m=>m?m+' min':'You are here';
 let cat='all', close5=false, parking=false, sel=null, map=null, marks={}, lotMarks=[];
-const shown=()=>P.filter(p=>p.id==='b49'||((cat==='all'||p.c===cat)&&(!close5||p.m<=5)));
+let only=null, cur='';
+const shown=l=>P.filter(p=>p.id==='b49'||((cat==='all'?l||p.c!=='help':p.c===cat)&&(!close5||p.m<=5)));
 
 function view(v){app.dataset.view=v;const t=(v==='map'&&wide())?'places':v;
  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===t));
- $('#places').hidden=v==='plan';$('#plan').hidden=v!=='plan';if(map)setTimeout(()=>map.resize(),0);if(v==='plan')centerDay()}
+ $('#places').hidden=v==='plan'||v==='stamps';$('#plan').hidden=v!=='plan';$('#stamps').hidden=v!=='stamps';if(v==='stamps')passport();if(map)setTimeout(()=>map.resize(),0);if(v==='plan')centerDay()}
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)view(b.dataset.v)};
 
 function chips(){const c=[['all','All'],['coffee','Coffee'],['food','Food'],['shop','Shops'],['well','Gym and spa'],['lovely','Lovely bits'],['home','Program']];
- $('#chips').innerHTML=c.map(([k,l])=>`<button data-c="${k}" aria-pressed="${cat===k}">${IC[k]||''}${l}</button>`).join('')+`<button data-five aria-pressed="${close5}">Within 5 min</button><button data-park aria-pressed="${parking}">${IC.park}Parking</button>`}
+ $('#chips').innerHTML=c.map(([k,l])=>`<button data-c="${k}" aria-pressed="${cat===k}">${IC[k]||''}${l}</button>`).join('')+`<button data-five aria-pressed="${close5}">Within 5 min</button>`;$('#tools').innerHTML=[['train','Trains'],['campus','Stanford'],['sun','Golden hour'],['help','Just in case'],['park','Parking']].map(([k,l])=>`<button data-t="${k}" aria-pressed="${cur===k}">${IC[k]}${l}</button>`).join('')}
 $('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;
- if('park' in b.dataset){parking=!parking;setParking();if(parking&&!wide())view('map')}else if('five' in b.dataset)close5=!close5;else cat=b.dataset.c;
+ if('five' in b.dataset)close5=!close5;else cat=b.dataset.c;
  const x=$('#chips').scrollLeft;chips();$('#chips').scrollLeft=x;list();sync()};
-function list(){const s=shown();$('#places').innerHTML=Object.keys(CAT).map(k=>{const r=s.filter(p=>p.c===k).sort((a,b)=>a.m-b.m);if(!r.length||(k==='home'&&cat!=='all'&&cat!=='home'))return'';
- return`<h2>${CAT[k]}</h2>`+r.map(p=>`<button class="row" data-id="${p.id}"><b>${esc(p.n)}</b><span class="t">${DRIVE[p.id]?DRIVE[p.id]+' min drive':p.m?mins(p.m):'Start'}</span><span>${esc(p.t)}</span></button>`).join('')}).join('')}
+function list(){const s=shown(1);$('#places').innerHTML=Object.keys(CAT).map(k=>{const r=s.filter(p=>p.c===k).sort((a,b)=>a.m-b.m);if(!r.length||(k==='home'&&cat!=='all'&&cat!=='home'))return'';
+ return`<h2>${CAT[k]}</h2>`+r.map(p=>`<button class="row" data-id="${p.id}"><i class="dot" style="${kc(p.c)}">${IC[p.c]}</i><b>${esc(p.n)}</b><span class="t">${DRIVE[p.id]?DRIVE[p.id]+' min drive':p.m?mins(p.m):'Start'}</span><span class="d">${esc(p.t)}</span></button>`).join('')}).join('')+'<p class="credit">Weather from <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>. Train times from Caltrain. Opening hours change, so check before a special trip.</p>'}
 $('#places').onclick=e=>{const b=e.target.closest('.row');if(b){if(!wide())view('map');pick(b.dataset.id,true)}};
 
-function pick(id,fly){const p=P.find(p=>p.id===id);if(!p)return;clearSel();sel=id;
- const dest=encodeURIComponent((p.id==='b49'?'':p.n+', ')+p.a+(/Menlo Park/.test(p.a)?', CA':', Palo Alto, CA')),car=DRIVE[p.id];
- card(`<h2>${esc(p.n)}</h2><p class="walk">${p.m?(car?'About '+car+' min drive from B49':p.m+' min walk from B49'):'You are here'}</p><p>${esc(p.t)}</p>${p.x?`<p>${p.x}</p>`:''}<p class="addr">${esc(p.a)}</p>
+function pick(id,fly){const p=P.find(p=>p.id===id);if(!p)return;if(id==='caltrain')return tool('train',1);clearSel();if(!walk)endWalk();sel=id;
+ const dest=encodeURIComponent((p.id==='b49'?'':p.n+', ')+p.a+(/Menlo Park|Stanford$|Stanford Dish/.test(p.a)?', CA':', Palo Alto, CA')),car=DRIVE[p.id];
+ card(`<div class="band" style="${kc(p.c)}">${CAT[p.c]}${IC[p.c]}</div><h2>${esc(p.n)}</h2>${wentBtn(id)}<p class="walk">${p.m?(car?'About '+car+' min drive from B49':p.m+' min walk from B49'):'You are here'}</p><p>${esc(p.t)}</p>${p.x?`<p>${p.x}</p>`:''}<p class="addr">${esc(p.a)}</p>
  <div class="go"><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=${car?'driving':'walking'}">Google Maps</a><a target="_blank" rel="noopener" href="https://maps.apple.com/?daddr=${dest}&dirflg=${car?'d':'w'}">Apple Maps</a></div>`);
  if(marks[id]){marks[id].getElement().classList.add('on');sync()}
- if(map&&fly)setTimeout(()=>{map.resize();map.easeTo({center:[p.lng,p.lat],zoom:Math.max(map.getZoom(),16),offset:[0,wide()?-40:-120],duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:600})},30)}
-function card(h){const c=$('#card');c.innerHTML='<button class="x" aria-label="Close">&times;</button>'+h;c.hidden=false;c.scrollTop=0}
+ if(map&&fly)setTimeout(()=>{map.resize();map.easeTo({center:[p.lng,p.lat],zoom:Math.max(map.getZoom(),16.2),offset:[0,wide()?-40:-120],duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:600})},30)}
+function card(h){const c=$('#card');c.innerHTML='<button class="x" aria-label="Close">&times;</button>'+h;c.hidden=false;c.scrollTop=0;const b=c.querySelector('.band');if(b){c.firstChild.classList.add('on');c.firstChild.style.cssText=b.style.cssText+';z-index:1'}$('#go').hidden=true}
+function shut(){$('#card').hidden=true;$('#go').hidden=false;if(!parking){cur='';only=null;chips()}clearSel();endWalk();sync()}
 function clearSel(){sel=null;document.querySelectorAll('.pin.on,.lot.on').forEach(e=>e.classList.remove('on'))}
-$('#card').onclick=e=>{if(e.target.closest('.x')){$('#card').hidden=true;clearSel();sync()}};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#card').hidden){$('#card').hidden=true;clearSel();sync()}});
+$('#card').onclick=e=>{if(e.target.closest('.x')){shut()}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#card').hidden){shut()}});
 
 /* ===== Map ===== */
 const w=(a,b,c)=>['interpolate',['exponential',1.5],['zoom'],12,a,15,b,18,c],T=(...k)=>['match',['get','class'],k,true,false];
 const L=(id,sl,type,paint,filter,layout,minzoom)=>Object.assign({id,type,source:'o','source-layer':sl,paint},filter&&{filter},layout&&{layout},minzoom&&{minzoom});
 const rl={'line-cap':'round','line-join':'round'},big=T('primary','secondary','tertiary','trunk','motorway'),small=T('minor','service');
-const STYLE={version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{o:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers:[
+const STYLE={version:8,light:{anchor:'viewport',color:'#FFFFFF',intensity:.28,position:[1.3,210,35]},glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{o:{type:'vector',url:'https://tiles.openfreemap.org/planet'}},layers:[
 {id:'bg',type:'background',paint:{'background-color':'#F4EEDF'}},
 L('campus','landuse','fill',{'fill-color':'#E9E6D0'},T('university','college','school')),
 L('green','landcover','fill',{'fill-color':'#BFCDAE','fill-opacity':.75},T('grass','wood')),
@@ -256,29 +334,167 @@ L('path','transportation','line',{'line-color':'#CFC3A8','line-width':1.2,'line-
 L('minC','transportation','line',{'line-color':'#DDD2BB','line-width':w(.6,5,26)},small,rl),L('majC','transportation','line',{'line-color':'#D3C6AB','line-width':w(2,9,36)},big,rl),
 L('min','transportation','line',{'line-color':'#FFFDF8','line-width':w(.4,3.6,23)},small,rl),L('maj','transportation','line',{'line-color':'#FFFDF8','line-width':w(1.4,7,32)},big,rl),
 L('rail','transportation','line',{'line-color':'#A08F92','line-width':1.6},T('rail')),L('rail2','transportation','line',{'line-color':'#A08F92','line-width':6,'line-dasharray':[.25,1.6]},T('rail'),null,14),
+{id:'b3',type:'fill-extrusion',source:'o','source-layer':'building',minzoom:14.2,paint:{'fill-extrusion-color':'#F1E5D0','fill-extrusion-height':['coalesce',['get','render_height'],6],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.94}},
 L('names','transportation_name','symbol',{'text-color':'#6A4B52','text-halo-color':'#FFFDF8','text-halo-width':1.6},null,{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'symbol-placement':'line','text-size':['interpolate',['linear'],['zoom'],13,10,17,14],'symbol-spacing':320},13.5)]};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* University Ave runs up the screen on a phone and across it on a computer */
+const home=()=>wide()?{center:[-122.1614,37.4448],zoom:16.1,pitch:50,bearing:-50}:{center:[-122.1620,37.4444],zoom:15.85,pitch:45,bearing:39.6};
 function startMap(){
  if(!window.maplibregl){$('#mapfail').hidden=false;return}
- try{map=new maplibregl.Map({container:'map',style:STYLE,center:[-122.1617,37.4445],zoom:wide()?15.9:15.4,minZoom:12,maxZoom:18.5,dragRotate:false,pitchWithRotate:false,attributionControl:{compact:true}})}
+ try{map=new maplibregl.Map({container:'map',style:STYLE,center:[-122.1617,37.4445],zoom:calm?home().zoom:14.4,pitch:calm?home().pitch:0,bearing:home().bearing,minZoom:12,maxZoom:18.5,maxPitch:60,attributionControl:{compact:true}})}
  catch(e){map=null;$('#mapfail').hidden=false;return}
- map.touchZoomRotate&&map.touchZoomRotate.disableRotation();
- map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
  map.addControl(new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:false,fitBoundsOptions:{maxZoom:16.5}}),'top-right');
  for(const p of P){const b=document.createElement('button');b.className='pin '+p.c;b.setAttribute('aria-label',p.n+(DRIVE[p.id]?', '+DRIVE[p.id]+' minute drive':p.m?', '+p.m+' minute walk':''));
   if(p.id==='b49')b.textContent='B49';else{b.classList.remove('home');b.innerHTML=IC[p.c]+'<i>'+esc(p.n)+'</i>'}
   b.onclick=e=>{e.stopPropagation();pick(p.id)};marks[p.id]=new maplibregl.Marker({element:b}).setLngLat([p.lng,p.lat]).addTo(map)}
  for(const l of LOTS){const b=document.createElement('button');b.className='lot'+(l[3]==='Permit'?' permit':'');b.textContent=l[3]==='Permit'?'P permit':'P '+l[3];b.setAttribute('aria-label',l[0]);b.onclick=e=>{e.stopPropagation();lot(l,b)};lotMarks.push(new maplibregl.Marker({element:b}).setLngLat(l[4]))}
- map.on('load',()=>{map.addSource('z',{type:'geojson',data:{type:'FeatureCollection',features:Object.values(ZONES).map(z=>({type:'Feature',properties:{c:z[0]},geometry:{type:'Polygon',coordinates:[z[1]]}}))}});
+ map.on('load',()=>{if(!calm&&!sel&&!parking&&!walk)map.easeTo({...home(),duration:2200});
+  map.addSource('w',{type:'geojson',data:LINE([])});map.addLayer({id:'w1',type:'line',source:'w',layout:rl,paint:{'line-color':'#FFFDF8','line-width':11}},'b3');map.addLayer({id:'w2',type:'line',source:'w',layout:rl,paint:{'line-color':'#6E1F35','line-width':6}},'b3');if(walk)drawWalk();
+  map.addSource('c',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[CAMPUS]}}});
+  map.addLayer({id:'cf',type:'fill',source:'c',paint:{'fill-color':'#8FA47F','fill-opacity':.24}},'bld');map.addLayer({id:'cl',type:'line',source:'c',paint:{'line-color':'#4C6245','line-width':3,'line-dasharray':[2,1.4]}},'b3');
+  map.addSource('cp',{type:'geojson',data:{type:'Feature',properties:{},geometry:{type:'Point',coordinates:[-122.1688,37.4325]}}});map.addLayer({id:'cn',type:'symbol',source:'cp',maxzoom:16,layout:{'text-field':'Stanford University','text-font':['Noto Sans Bold'],'text-size':['interpolate',['linear'],['zoom'],12,14,15,22],'text-allow-overlap':true},paint:{'text-color':'#3F5339','text-halo-color':'#F7F2E6','text-halo-width':2}});
+  map.on('click','cf',()=>{if(!sel&&!walk&&!parking&&cur!=='campus')tool('campus')});
+  map.addSource('z',{type:'geojson',data:{type:'FeatureCollection',features:Object.values(ZONES).map(z=>({type:'Feature',properties:{c:z[0]},geometry:{type:'Polygon',coordinates:[z[1]]}}))}});
   const v={visibility:parking?'visible':'none'};map.addLayer({id:'zf',type:'fill',source:'z',layout:v,paint:{'fill-color':['get','c'],'fill-opacity':.27}},'names');map.addLayer({id:'zl',type:'line',source:'z',layout:v,paint:{'line-color':['get','c'],'line-width':2}},'names')});
  const zoom=()=>{const z=map.getZoom(),c=$('#map').classList;c.toggle('near',z>=17);c.toggle('far',z<15)};map.on('zoom',zoom);zoom();
- map.on('click',()=>{if(sel){$('#card').hidden=true;clearSel();sync()}});sync()}
-function sync(){if(!map)return;const s=new Set(shown().map(p=>p.id));for(const id in marks)marks[id].getElement().style.display=(s.has(id)||id===sel)&&(!parking||id==='b49'||cat!=='all'||id===sel)?'':'none'}
+ map.on('click',()=>{if(sel){shut()}});sync()}
+function sync(){if(!map)return;const s=new Set(shown().map(p=>p.id));for(const id in marks)marks[id].getElement().style.display=(id===sel||id==='b49'||(only?only.includes(id):s.has(id)&&(!parking||cat!=='all')))?'':'none'}
 function setParking(){$('#signs').hidden=!parking;lotMarks.forEach(m=>parking?m.addTo(map):m.remove());
- if(map&&map.getLayer&&map.getLayer('zf'))['zf','zl'].forEach(l=>map.setLayoutProperty(l,'visibility',parking?'visible':'none'));
- clearSel();if(parking){card(`<h2>Parking downtown</h2><p>Free, but timed. The limits run Monday to Friday, 8 AM to 5 PM, except holidays.</p><ul><li>On the street: 2 hours.</li><li>City lots: 2 hours. City garages: 3 hours, outside the permit areas.</li><li>One zone, once a day. After you leave a color zone you cannot park in that color again until tomorrow, even in a different spot.</li><li>Staying all day? Buy a day permit at City Hall or in one of the bigger garages.</li></ul><div class="key">${Object.entries(ZONES).map(([k,z])=>`<span style="--k:${z[0]}">${k}</span>`).join('')}</div><p><a href="${CITY}" target="_blank" rel="noopener">Check the city's current rules</a></p>`);
-  if(map)map.easeTo({center:wide()?[-122.1605,37.4457]:[-122.1608,37.4447],zoom:wide()?15.8:14.7})}else $('#card').hidden=true}
+ if(map&&map.getLayer&&map.getLayer('zf')){['zf','zl'].forEach(l=>map.setLayoutProperty(l,'visibility',parking?'visible':'none'));map.setLayoutProperty('b3','visibility',parking?'none':'visible')}
+ clearSel();endWalk();if(parking){card(`<h2>Parking downtown</h2><p>Free, but timed. The limits run Monday to Friday, 8 AM to 5 PM, except holidays.</p><ul><li>On the street: 2 hours.</li><li>City lots: 2 hours. City garages: 3 hours, outside the permit areas.</li><li>One zone, once a day. After you leave a color zone you cannot park in that color again until tomorrow, even in a different spot.</li><li>Staying all day? Buy a day permit at City Hall or in one of the bigger garages.</li></ul><div class="key">${Object.entries(ZONES).map(([k,z])=>`<span style="--k:${z[0]}">${k}</span>`).join('')}</div><p><a href="${CITY}" target="_blank" rel="noopener">Check the city's current rules</a></p>`);
+  if(map)map.easeTo({center:[-122.1605,37.4457],zoom:wide()?15.8:14.9,pitch:0,offset:[0,wide()?0:-130]})}else{shut();if(map)map.easeTo({pitch:home().pitch,bearing:home().bearing})}}
 function lot(l,b){clearSel();b.classList.add('on');const k=l[3];
  card(`<h2>${l[0]}</h2><p class="walk">${k==='Permit'?'Permit holders only':k==='$'?'Private, paid':'Free for '+k[0]+' hours'}</p><p>${k==='$'?'This one is not run by the city. Check the rate at the entrance.':k==='Permit'?'Not for a quick stop on weekdays. Choose a 2 or 3 hour spot instead.':l[6]===1?'Some spaces are for permit holders, so check the sign at your space.':l[6]===2?'Some spaces are for senior permits, so check the sign at your space.':'No permit needed for a short stop.'}</p><p>${k==='$'?'':`City ${l[5]} ${l[1]}, in the ${l[2]} zone. Limits run Monday to Friday, 8 AM to 5 PM, except holidays.`}</p><p><b>Follow the posted sign if it says anything different.</b></p><p><a href="${CITY}" target="_blank" rel="noopener">Check the city's current rules</a></p>`)}
+
+/* ===== I have 30 minutes: id, minutes, title, minutes walking, stops, from hour, until hour, note, route ===== */
+const BREAKS=[
+["coupa", 15, "A coffee on the car-free block", 6, ["coupa", "ramona"], 7, 19.5, "Order at Coupa, then take it outside and sit on Ramona Street.", "oepcFpvrhVEEGEc@c@IKKIe@e@IIILo@m@AAC@y@zAx@{ABAAAIG]l@\\m@HF@@@@n@l@HMHHd@d@JHHJb@b@FDDD"],
+["creamery", 15, "A milkshake and a bookshop", 3, ["creamery", "bells"], 11, 16.5, "Get the shake to go, finish it, then ten quiet minutes in Bell's.", "oepcFpvrhVEEGEc@c@IKINEH[j@]l@b@`@ZZN[CE@Kf@}@HODD"],
+["robot", 15, "Robot latte, lucky building", 7, ["yummy", "lucky"], 7, 20.5, "Watch the robot make it, then walk it across to where Google started renting in 1999.", "oepcFpvrhVLL`@`@@@IPk@dAS\\Q^y@rA}@s@e@a@EFKRr@p@j@j@JQBGDIx@sAP_@R]j@eAHQAAa@a@MM"],
+["patio", 30, "The patio and the old cinema", 8, ["verve", "theatre", "lytton"], 7, 17.5, "Coffee at Verve, a look at the Stanford Theatre, and back through Lytton Plaza.", "oepcFpvrhVLL`@`@@@IPk@dAS\\Q^y@rAWUkA_AEFKRMKII?CCC{@y@z@x@JOHQB?@?NYXg@N[FKFMZk@JJ`@u@HOHJb@b@FDDD"],
+["pourover", 30, "Slow coffee, lucky building", 8, ["goodthing", "lucky"], 8, 17.5, "Sit down properly for a pour over, then loop home past 165 University.", "oepcFpvrhVEEGEc@c@IKKIe@e@IIILo@m@AAC@eAlB[l@a@v@ABBDxAxAB?JLDD@NEFKRr@p@j@j@JQBGDIx@sAP_@R]j@eAHQAAa@a@MM"],
+["mint", 30, "Mint Mojito and supplies", 11, ["philz", "wholefoods"], 7, 17.5, "Philz first, then stock up on snacks for the afternoon.", "oepcFpvrhVLL`@`@@@FKHHHF`BdBBAbCsEDIFMAAm@o@o@o@AAIGIKCAk@k@zAyCNYOX{AxCILOVCD?D@H@FBDDLXl@_@n@S`@OVa@t@IIGJAAa@a@MM"],
+["market", 30, "The farmers market loop", 14, ["market", "apple"], 9, 12, "Saturday only. Eat something from a stall, then come home along University.", "oepcFpvrhVEEGEc@c@IKKIe@e@IIKKg@g@FKGKIG?A??}A{AAC?Ap@kAQCLWMOs@m@m@o@IIBEJOKNCDKTCBQZMTIPINFDx@v@d@f@@@KNcAlBYh@}AyA??|AxAXi@bAmBPPFHn@l@r@p@HHHF@@@@n@l@HMHHd@d@JHHJb@b@FDDD"],
+["icecream", 30, "Ice cream, then Ramona Street", 8, ["saltstraw", "ramona"], 11, 22.5, "Pick the strangest flavor and eat it walking.", "oepcFpvrhVEEGEc@c@IKINa@t@KK[j@GLGJOZi@`AA?C?yAyACEAAIGGGCAAA[[ZZ@@BAb@{@Zg@FHj@eA\\m@HF@@@@n@l@HMHHd@d@JHHJb@b@FDDD"],
+["tongsui", 30, "Something sweet at Tong Sui", 8, ["tongsui", "ramona"], 11.5, 20.5, "Dessert first. Then the slow way back down Ramona.", "oepcFpvrhVEEGEc@c@IKKIe@e@IIILo@m@AAAAIGIIs@q@o@m@c@x@S\\R]b@y@n@l@r@p@HH]l@\\m@HF@@@@n@l@HMHHd@d@JHHJb@b@FDDD"],
+["baklava", 30, "Baklava and a late coffee", 7, ["oklava", "theatre", "lytton"], 8, 22.5, "Turkish coffee at Oklava, and the cinema sign if it is dark.", "oepcFpvrhVEEGEc@c@IKINa@t@KK[j@GLGJOZi@`AA?C?IPKNOOk@i@z@x@JOHQB?@?NYXg@N[FKFMZk@JJ`@u@HOHJb@b@FDDD"],
+["garage", 60, "The garage walk", 28, ["philz", "hp"], 8, 16, "Take a Philz with you through the old streets to the HP Garage.", "oepcFpvrhVLL`@`@@@FKHHHF`BdBBAbCsEDIFMDGB?rB{DVe@FMDGlCaFFMDIlCaFFKAAOO_@_@q@q@A?GIIGACm@o@s@u@GGIIo@q@u@q@AAGGCCEEq@o@o@k@CC???C@C?EACAACACAA?C@ABCAACgBkBeAeAdAdAfBjB@BB@ABAB?B@B@BABgCxEA@GHIN?@}ApCk@dAA@GJGNCBsAhCGLi@`A?@GJGLABMTs@rABTKTq@jA?@@B|AzA???@HFFJGJf@f@JJHHd@d@JHHJb@b@FDDD"],
+["redwood", 60, "The tree the city is named for", 26, ["verve", "elpaloalto"], 8, 16, "A coffee to go, then out along the creek side to El Palo Alto.", "oepcFpvrhVLL`@`@@@IPk@dAS\\Q^y@rAWUVT@@HHDF@@GJCFILv@z@ABEHALAHBZN\\GJ}AtCININADm@hA_@r@g@~@MTCDEFINqAdC{@xAGLGJABkAxBeAjBELGPC@C@?@AB?JCJEJGJABAFCLANELGLINUTG@CLMPLQBMFATUHOFMDM@OBM@G@CFKDKBK?K@C?ABABAFQDMdAkBjAyB@CFKFMz@yApAeCHODGBELUf@_A^s@l@iA@EHOHO|AuCFKO]C[@I@MDI@Cw@{@HMBGFKAAEGIIAAx@sAP_@R]j@eAHQAAa@a@MM"],
+["flowers", 60, "Fresh air at Stanford Shopping Center", 29, ["mall"], 11, 17, "Flowers, fountains, and a proper change of scene.", "oepcFpvrhVLL`@`@@@IPJFFFj@j@v@v@?DJHJLo@lAGHGPOr@QdAGRIP@@@@w@zAq@lAEE?@ABA@CDGJb@`@FFJSLNB?@?@@@@@DDD@BBDBBD@@@G\\?@?DAFEFEDA@s@rAGHE?CJOd@EHDb@Hl@F^?JELOTDDBBFHZ^HHDBDHHxGAJVHFFHH_AtA`AnAfAnAg@t@f@u@gAoAaAoA~@uAIIGGWI@KIyGEIECII[_@GICCEENUDM?KG_@Im@Ec@DINe@BKD?FIr@sA@ADEDG@G?E?AF]AAEACCCEACEEAEAAAAA?C?MOKRGGc@a@FKBE@A@C?ADDp@mAv@{AAAAAHQFSPeANs@FQFIn@mAKMKI?Ew@w@k@k@GGKGHQAAa@a@MM"]
+].map(b=>({id:b[0],l:b[1],n:b[2],w:b[3],s:b[4],a:b[5],b:b[6],t:b[7],g:b[8]}));
+const LINE=c=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:c}});
+function poly(s){const o=[];let i=0,la=0,lo=0;const n=()=>{let b,h=0,v=0;do{b=s.charCodeAt(i++)-63;v|=(b&31)<<h;h+=5}while(b>=32);return v&1?~(v>>1):v>>1};while(i<s.length){la+=n();lo+=n();o.push([lo/1e5,la/1e5])}return o}
+let walk=null,span=30,turn=0,raf=0;
+function clock(){if(q.get('time')){const m=tm(q.get('time'));if(m!=null)return m/60}const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);return +p.hour+p.minute/60}
+function fits(l){const h=clock(),n=now(),sat=new Date(Date.UTC(n.y,n.mo-1,n.d)).getUTCDay()===6;return BREAKS.filter(b=>b.l===l&&h>=b.a&&h<=b.b&&(b.id!=='market'||sat)).sort((a,b)=>(b.id==='market')-(a.id==='market'))}
+function take(l){if(l&&l!==span){span=l;turn=0}reset();
+ let c=fits(span),note='';if(!c.length&&span===60&&fits(30).length){c=fits(30);note='The long walks are best in daylight, so here is a shorter one to take slowly.'}
+ if(!c.length){c=BREAKS.filter(b=>b.l===span&&b.id!=='market');note='Most places are closed right now, so save this one for tomorrow.'}
+ clearSel();walk=c[turn%c.length];only=walk.s;const b=walk,stay=span-b.w,pts=b.s.map(i=>P.find(p=>p.id===i)),enc=p=>encodeURIComponent((/lucky|ramona|market|hp/.test(p.id)?'':p.n+', ')+p.a+', Palo Alto, CA');
+ card(`<h2>How long have you got?</h2><div class="seg">${[15,30,60].map(m=>`<button data-m="${m}" aria-pressed="${m===span}">${m===60?'1 hour':m+' min'}</button>`).join('')}</div>${note?`<p style="margin:-4px 0 14px">${note}</p>`:''}
+ <h3>${esc(b.n)}</h3><p style="margin-top:6px">${esc(b.t)}</p><div class="bar" aria-hidden="true"><i style="width:${b.w/span*100}%"></i></div><div class="legend"><span>${b.w} min walking</span><span>${stay} min to enjoy it</span></div>
+ <ol>${pts.map(p=>`<li><button data-stop="${p.id}"><i class="dot" style="${kc(p.c)}">${IC[p.c]}</i>${esc(p.n)}</button></li>`).join('')}</ol>
+ <div class="go"><a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('164 Hamilton Ave, Palo Alto, CA')}&destination=${encodeURIComponent('164 Hamilton Ave, Palo Alto, CA')}&waypoints=${pts.map(enc).join('%7C')}&travelmode=walking">Google Maps</a>${c.length>1?'<button data-next>Show me another</button>':''}</div>`);
+ sync();drawWalk()}
+function drawWalk(){if(!map||!map.getSource||!map.getSource('w')||!walk)return;const c=poly(walk.g),src=map.getSource('w');cancelAnimationFrame(raf);
+ const x=c.map(p=>p[0]),y=c.map(p=>p[1]);map.resize();map.fitBounds([[Math.min(...x),Math.min(...y)],[Math.max(...x),Math.max(...y)]],{bearing:home().bearing,pitch:35,maxZoom:17,duration:calm?0:900,padding:wide()?{top:70,bottom:70,left:520,right:70}:{top:50,bottom:Math.min($('#card').offsetHeight+24,$('#mapbox').clientHeight*.62),left:36,right:56}});
+ if(calm){src.setData(LINE(c));return}const t0=performance.now();const f=t=>{const k=Math.min(1,Math.max(0,(t-t0-350)/1300));src.setData(LINE(c.slice(0,Math.max(2,Math.round(k*c.length)))));if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+function endWalk(){if(!walk)return;walk=null;only=null;cancelAnimationFrame(raf);if(map&&map.getSource&&map.getSource('w'))map.getSource('w').setData(LINE([]))}
+$('#break').onclick=()=>take();$('#meet').onclick=()=>meet();
+$('#card').addEventListener('click',e=>{const m=e.target.closest('[data-m]'),s=e.target.closest('[data-stop]');if(m)take(+m.dataset.m);else if(e.target.closest('[data-next]')){turn++;take()}else if(s){endWalk();pick(s.dataset.stop,true)}});
+
+/* ===== Trains: [number, leaves, arrives] in minutes after midnight. From caltrain.com, checked December 28, 2026 ===== */
+const TN=[[101,310,361],[103,335,386],[401,370,413],[105,385,436],[503,403,442],[107,415,466],[405,430,473],[601,444,496],[109,445,496],[507,463,502],[603,474,526],[111,475,526],[409,490,533],[605,504,556],[113,505,556],[511,523,562],[607,534,586],[115,535,586],[413,550,593],[609,564,616],[117,565,616],[611,594,646],[119,595,646],[613,624,676],[121,625,676],[615,654,706],[123,655,706],[617,684,736],[125,685,736],[619,714,766],[127,715,766],[621,744,796],[129,745,796],[623,774,826],[131,775,826],[625,804,856],[133,805,856],[627,834,886],[135,835,886],[629,864,916],[137,865,916],[631,894,946],[139,895,946],[633,924,976],[141,925,976],[515,943,982],[635,954,1006],[143,955,1006],[417,970,1013],[637,984,1036],[145,985,1036],[519,1003,1042],[639,1014,1066],[147,1015,1066],[421,1030,1073],[641,1044,1096],[149,1045,1096],[523,1063,1102],[643,1074,1126],[151,1075,1126],[425,1090,1133],[645,1104,1156],[153,1105,1156],[527,1123,1162],[647,1134,1186],[155,1135,1186],[429,1150,1193],[649,1164,1216],[157,1165,1216],[651,1194,1246],[159,1195,1246],[653,1224,1276],[161,1225,1276],[655,1254,1306],[163,1255,1306],[657,1284,1336],[165,1285,1336],[659,1314,1366],[167,1315,1366],[661,1344,1396],[169,1345,1396],[171,1377,1428],[663,1378,1430],[173,1437,1488],[665,1438,1490]];
+const TS=[[102,295,344],[104,330,384],[502,380,419],[106,385,434],[404,408,449],[108,415,464],[506,440,479],[110,445,494],[408,468,509],[112,475,524],[602,475,526],[510,500,539],[114,505,554],[604,505,556],[412,528,569],[116,535,584],[606,535,586],[118,565,614],[608,565,616],[120,595,644],[610,595,646],[122,625,674],[612,625,676],[124,655,704],[614,655,706],[126,685,734],[616,685,736],[128,715,764],[618,715,766],[130,745,794],[620,745,796],[132,775,824],[622,775,826],[134,805,854],[624,805,856],[136,835,884],[626,835,886],[138,865,914],[628,865,916],[140,895,944],[630,895,946],[514,920,959],[142,925,974],[632,925,976],[416,948,989],[144,955,1004],[634,955,1006],[518,980,1019],[146,985,1034],[636,985,1036],[420,1008,1049],[148,1015,1064],[638,1015,1066],[522,1040,1079],[150,1045,1094],[640,1045,1096],[424,1068,1109],[152,1075,1124],[642,1075,1126],[526,1100,1139],[154,1105,1154],[644,1105,1156],[428,1128,1169],[156,1135,1184],[646,1135,1186],[158,1165,1214],[648,1165,1216],[160,1195,1244],[650,1195,1246],[162,1225,1274],[652,1225,1276],[164,1255,1304],[654,1255,1306],[166,1285,1334],[656,1285,1336],[168,1315,1364],[658,1315,1366],[170,1345,1394],[660,1345,1396],[172,1375,1424],[662,1375,1426],[174,1405,1454],[664,1405,1456],[176,1445,1494],[668,1445,1496]];
+const CAMPUS=[[-122.1861,37.429],[-122.1831,37.4287],[-122.1846,37.4263],[-122.182,37.4257],[-122.1824,37.4219],[-122.1733,37.419],[-122.17,37.4198],[-122.1685,37.4213],[-122.1652,37.4228],[-122.1635,37.4223],[-122.1613,37.4226],[-122.1591,37.4268],[-122.1543,37.4298],[-122.152,37.4299],[-122.1675,37.4434],[-122.1703,37.4411],[-122.1717,37.4377],[-122.1761,37.4388],[-122.1855,37.4319],[-122.1848,37.4299],[-122.1859,37.43],[-122.1861,37.429]];
+
+/* ===== Map tools ===== */
+function reset(){cur='';only=null;endWalk();if(parking){parking=false;setParking()}}
+function tool(t,open){const was=cur;reset();if(was===t&&!open){shut();chips();return}cur=t;if(!wide())view('map');if(t==='park'){parking=true;setParking()}else({train:trains,campus,sun,help})[t]();chips();sync()}
+$('#tools').onclick=e=>{const b=e.target.closest('button');if(b)tool(b.dataset.t)};
+const frame=(b,p)=>map&&map.fitBounds(b,{bearing:home().bearing,pitch:p,maxZoom:16.5,duration:calm?0:900,padding:wide()?{top:70,bottom:70,left:520,right:70}:{top:44,bottom:Math.min($('#card').offsetHeight+20,$('#mapbox').clientHeight*.66),left:44,right:60}});
+const box=ids=>{const q=P.filter(p=>ids.includes(p.id)),x=q.map(p=>p.lng),y=q.map(p=>p.lat);return[[Math.min(...x),Math.min(...y)],[Math.max(...x),Math.max(...y)]]};
+const spot=(id,t,x)=>{const p=P.find(p=>p.id===id);return`<li><button data-go="${id}"><i class="dot" style="${kc(p.c)};border:1px solid var(--line)">${IC[p.c]}</i><b>${esc(p.n)}</b><span>${t}</span></button>${x||''}</li>`};
+
+/* Trains */
+let dir='n',when='today',all=false;
+const svc=(y,mo,d)=>{const w=new Date(Date.UTC(y,mo-1,d)).getUTCDay();return y===2027&&mo===1&&d===18?'hol':w%6===0||(mo===1&&d===1)?'end':'week'};
+const runs=(k,v)=>(k==='n'?TN:TS).filter(t=>v==='end'?t[0]>=600:v==='hol'?t[0]<200:t[0]<600);
+function trains(){const n=now();let h=clock(),D=new Date(Date.UTC(n.y,n.mo-1,n.d));if(h<2.5){h+=24;D=new Date(D-864e5)}const v=when==='today'?svc(D.getUTCFullYear(),D.getUTCMonth()+1,D.getUTCDate()):when,L=runs(dir,v),from=when==='today'?L.filter(t=>t[1]>=h*60):L,show=all||when!=='today'?from:from.slice(0,5),last=L[L.length-1],first=from[0];
+ card(`<h2>${dir==='n'?'Train to San Francisco':'Train back to Palo Alto'}</h2><div class="seg"><button data-dir="n" aria-pressed="${dir==='n'}">To the city</button><button data-dir="s" aria-pressed="${dir==='s'}">Back here</button></div>
+ <div class="seg sm">${[['today','Today'],['week','Weekdays'],['end','Weekends']].map(([k,l])=>`<button data-when="${k}" aria-pressed="${when===k}">${l}</button>`).join('')}</div>
+ ${v==='hol'?'<p>Holiday timetable today, so there are no express trains.</p>':''}
+ ${first?`<ul class="trains">${show.map(t=>`<li><b>${ft(t[1])}</b><span>arrives ${ft(t[2])}</span><span class="${t[0]>=400&&t[0]<600?'ex':''}">${t[0]>=500&&t[0]<600?'Express':t[0]>=400&&t[0]<500?'Limited':t[2]-t[1]+' min'}</span></li>`).join('')}</ul>${from.length>show.length?'<div class="seg sm" style="margin:12px 0 0"><button data-all>Show the rest of today</button></div>':''}`:'<p>The last train has gone for today. Look at a ride home, or tomorrow morning.</p>'}
+ <p class="tip"><b>Last train: ${ft(last[1])}</b>${dir==='s'?' from San Francisco':' from Palo Alto'}. ${dir==='n'?'The station is a 5 minute walk from B49.':'Trains leave from 4th and King.'}</p>
+ <p>Tap on with a Clipper card before you board, and tap off when you arrive.</p><p class="addr">Timetable checked December 28. For delays, see <a href="https://www.caltrain.com" target="_blank" rel="noopener">caltrain.com</a>.</p>`);
+ clearSel();if(marks.caltrain){marks.caltrain.getElement().classList.add('on')}only=['caltrain'];sync();}
+
+/* Stanford, drawn to scale beside downtown */
+function campus(){const dt=[...X.A.slice(0,1),...X.A.slice(-1),...X.S.slice(-1),...X.S.slice(0,1)],pr=p=>[(p[0]+122.1865)*6200,(37.4508-p[1])*7800].map(v=>v.toFixed(1)).join(' ');
+ card(`<div class="band" style="${kc('lovely')}">Stanford University${IC.campus}</div><h2>Bigger than it looks</h2><svg id="size" viewBox="0 0 215 250" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Stanford's main campus and downtown Palo Alto at the same scale"><path d="M${CAMPUS.map(pr).join('L')}Z" fill="#B7C8A6" stroke="#4C6245" stroke-width="2"/><path d="M${dt.map(pr).join('L')}Z" fill="#6E1F35"/><text x="98" y="165" text-anchor="middle" font-size="17" font-weight="700" fill="#3F5339">Stanford</text><text x="122" y="26" text-anchor="end" font-size="15" font-weight="700" fill="#6E1F35">Downtown</text></svg>
+ <p>The outlined part is the main campus, about 1,100 acres. All of downtown Palo Alto would fit inside it roughly 12 times.</p><p>Add the hills and open land around it and Stanford covers 8,180 acres.</p>
+ <ul class="spots">${spot('oval','Start here. 24 min on foot, or a 5 min drive')}${spot('quad','The sandstone arches')}${spot('hoover','The tower you see from everywhere')}${spot('cantor','Free art, and Rodin in the garden')}${spot('dish','The hill walk. Closes at 5 PM in January')}</ul>`);
+ only=['oval','quad','hoover','cantor','dish'];sync();frame([[-122.1861,37.419],[-122.152,37.4455]],0)}
+
+/* Golden hour */
+function sunset(n){const rad=Math.PI/180,N=Math.floor((Date.UTC(n.y,n.mo-1,n.d)-Date.UTC(n.y,0,0))/864e5),g=2*Math.PI/365*(N-1+.75),eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g)),de=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g),la=37.4436*rad,ha=Math.acos(Math.cos(90.833*rad)/(Math.cos(la)*Math.cos(de))-Math.tan(la)*Math.tan(de))/rad;
+ const off=new Date(Date.UTC(n.y,n.mo-1,n.d,20)),z=(+new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',hourCycle:'h23'}).format(off)-20)*60;return Math.round(720-4*(-122.1618-ha)-eq+z)}
+function sun(){const t=sunset(now());card(`<h2>Golden hour</h2><div class="sky" aria-hidden="true"></div><div class="two"><div><span>Best light from</span><b>${ft(t-50)}</b></div><div><span>Sunset today</span><b>${ft(t)}</b></div></div>
+ <ul class="spots">${spot('oval','Stand on the grass and face the Quad. The palms throw long shadows and the stone turns gold.')}${spot('quad','Shoot along the arches, with someone walking through the light.')}${spot('hoover','The tower keeps the light after the lawns lose it.')}${spot('cantor','The Rodin bronzes, best with the sun low behind them.')}${spot('ramona','The easy one. Warm walls, small tables, 3 min from B49.')}${spot('dish','The best view of all, but the gates close at 5 PM in January. Go earlier.')}</ul>
+ <p class="tip">Campus is a 25 minute walk, so set off about an hour and a quarter before sunset.</p>`);
+ only=['oval','quad','hoover','cantor','ramona','dish'];sync();frame(box(['b49','oval','quad','cantor','hoover']),30)}
+
+/* Just in case */
+function help(){const call=(n,l)=>`<a href="tel:+1${n}" aria-label="Call ${l}">Call</a>`;
+ card(`<h2>Just in case</h2><a class="sos" href="tel:911">Emergency? Call 911</a><ul class="spots" style="margin-top:16px!important">${spot('urgent','Not an emergency, but cannot wait. Walk in, 8 AM to 8 PM, 8 min on foot.',call('6508532958','Sutter Urgent Care'))}${spot('er','Serious, any hour. 6 min by car.',call('6507235111','Stanford Emergency'))}${spot('cvs','Pharmacy, bandages, cold medicine. 6 min on foot.')}${spot('zingsters','Hungry late. Usually open to midnight.')}${spot('oklava','Late coffee and something sweet. Usually open to 11.')}</ul>
+ <p class="tip">Having a hard time, or worried about someone? Call or text <a href="tel:988">988</a>, day or night.</p>`);
+ only=['urgent','er','cvs','zingsters','oklava'];sync();frame(box(['b49','urgent','cvs','oklava']),30)}
+
+/* I have a meeting */
+const MEET=[
+{k:'quiet',p:'yummy',h:[[7,20.5]],t:'Lots of seats and it stays calm. The robot breaks the ice for you.'},
+{k:'quiet',p:'goodthing',h:[[8,17.5]],t:'Try for a table upstairs. Bright, small, and good coffee.'},
+{k:'quiet',p:'bluebottle',h:[[7,18.5]],t:'An old movie theater turned cafe, so there is air between the tables.'},
+{k:'quiet',p:'oklava',h:[[17.5,22.5]],t:'For an evening talk, over Turkish coffee and baklava.'},
+{k:'wow',p:'evvia',h:[[11.5,14],[17,21]],t:'The classic choice. Book ahead and be there first.',c:'6503260983'},
+{k:'wow',p:'nobu',h:[[12,21]],t:'One minute from the office. Let them order the black cod.',c:'6505318800'},
+{k:'wow',p:'ettan',h:[[11.5,13.5],[17,20.5]],t:'A beautiful room, and food people remember afterwards.',c:'6507526281'},
+{k:'wow',p:'reposado',h:[[11.5,21.5]],t:'Smart without being stiff. Good when there are four of you.',c:'6508333151'},
+{k:'wow',p:'verve',h:[[7,11.4]],t:'For a morning meeting, take a patio table and buy the coffees.'},
+{k:'walk',w:7,n:'Once around the block',s:['ramona','lytton'],h:[[7,22]],t:'Down Ramona and back past Lytton Plaza. Right for a quick yes or no.',g:"oepcFpvrhVEEGEc@c@IKKIe@e@IIILo@m@AAAAIG]l@k@dAYf@HJl@l@B?B?@Cp@n@Yf@Xg@N[FKFMZk@JJ`@u@HOHJb@b@FDDD"},
+{k:'walk',w:22,n:'Up University and back',s:['bluebottle','market'],h:[[7.5,20]],t:'Long enough to tell the whole story, with coffee at the halfway point.',g:"oepcFpvrhVEEGEc@c@IKINa@t@KK[j@GLGJOZi@`AA?C?yAyACEAAIGGGCAAAk@k@s@o@?CIIOM}A}AABGHKPE?GGGGo@lAm@o@CAq@q@@Cn@iAAAKKGGAA?EHO_B}AIIKMaB_BIIAA@@HH`B~AJLHH~A|ADGBEBBDFf@}@@AJJ|@|@NWLSRRbAmBJQPPHHHOHQLUP[BCJUBEJOKNCDHHl@n@r@l@LNMVPBq@jA?@@B|AzA???@HFFJGJf@f@JJHHd@d@JHHJb@b@FDDD"},
+{k:'walk',w:49,n:'Palm Drive to the Oval',s:['oval'],h:[[8,16]],t:'Under the palms to Stanford and back. Save it for the conversation that matters.',g:"oepcFpvrhVLL`@`@@@IPJFFFj@j@v@v@?DJHJLo@lAGHGPOr@D@HFBB@?CF??k@`Ah@j@NP~ApAJ@JCHHJFDDB@FFLLFBhAj@NFFBHDJADAJCDL@@@@@BDBLHD?LBF@hQ`EJ?XHRDxHjB|HhBBBD?H@NDHBBBD?dJtBF@FBfEbAJBF@LDRDF?FCPEFFHJDF@?l@NnBd@oBe@m@OA?EGIKGGQDGBG?SEMEGAKCgEcAGCGAeJuBE?CCICOEIAE?CC}HiByHkBSEYIK?iQaEGAMCE?MIECACAAAAEMKBE@K@IEGCOGiAk@GCMMGGCAEEKGIIKBKA_BqAOQi@k@j@aA??BGA?CCIGEANs@FQFIn@mAKMKI?Ew@w@k@k@GGKGHQAAa@a@MM"}];
+let mk='quiet',mi=0;
+function meet(k){if(k){if(k!==mk)mi=0;mk=k}reset();const t=clock(),A=MEET.filter(m=>m.k===mk),o=A.filter(m=>m.h.some(h=>t>=h[0]&&t<=h[1])),L=o.length?o:A,m=L[mi%L.length],p=m.p&&P.find(p=>p.id===m.p),D=encodeURIComponent;clearSel();
+ const url=p?'https://www.google.com/maps/dir/?api=1&destination='+D(p.n+', '+p.a+', Palo Alto, CA')+'&travelmode=walking':'https://www.google.com/maps/dir/?api=1&origin='+D('164 Hamilton Ave, Palo Alto, CA')+'&destination='+D('164 Hamilton Ave, Palo Alto, CA')+'&waypoints='+m.s.map(i=>D(P.find(p=>p.id===i).a.replace(/^Gilman.*/,'Gilman St and Hamilton Ave').replace(/^Ramona.*/,'Ramona St and University Ave')+(/Stanford/.test(P.find(p=>p.id===i).a)?', CA':', Palo Alto, CA'))).join('%7C')+'&travelmode=walking';
+ if(m.g)walk={...m,l:0};
+ card(`<h2>What kind of meeting?</h2><div class="seg">${[['quiet','Quiet'],['wow','Impress'],['walk','Walk']].map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===mk}">${l}</button>`).join('')}</div>${o.length?'':'<p style="margin:-4px 0 12px">Closed at this hour, so plan it for tomorrow.</p>'}
+ <h3>${esc(p?p.n:m.n)}</h3><p class="walk">${p?p.m+' min walk from B49':m.w+' minutes, door to door'}</p><p style="margin-top:6px">${m.t}</p>${m.c?`<p class="addr">${m.c.replace(/(...)(...)(....)/,'$1-$2-$3')}</p>`:''}
+ <div class="go"><a target="_blank" rel="noopener" href="${url}">${m.c?'Map':'Google Maps'}</a>${m.c?`<a href="tel:+1${m.c}">Call to book</a>`:''}${L.length>1?`<button data-again>${m.c?'Another':'Show me another'}</button>`:''}</div>`);
+ if(p){only=[p.id];sel=p.id;marks[p.id]&&marks[p.id].getElement().classList.add('on');sync();frame(box(['b49',p.id]),45)}else{only=m.s;sync();drawWalk()}}
+
+$('#card').addEventListener('click',e=>{const f=s=>e.target.closest(s),g=f('[data-go]'),d=f('[data-dir]'),w=f('[data-when]'),k=f('[data-k]'),x=f('.went');
+ if(g)pick(g.dataset.go,true);else if(d){dir=d.dataset.dir;all=false;trains()}else if(w){when=w.dataset.when;all=false;trains()}else if(f('[data-all]')){all=true;trains()}else if(k)meet(k.dataset.k);else if(f('[data-again]')){mi++;meet()}
+ else if(x){const i=x.dataset.id;if(got[i])delete got[i];else got[i]=now();keep();x.outerHTML=wentBtn(i,1)}});
+
+/* ===== Stamps, kept on this phone ===== */
+let got={};try{got=JSON.parse(localStorage.getItem('onfoot-stamps'))||{}}catch(e){}
+const keep=()=>{try{localStorage.setItem('onfoot-stamps',JSON.stringify(got))}catch(e){}},can=P.filter(p=>p.id!=='b49'&&p.id!=='caltrain'&&p.c!=='help');
+function wentBtn(i,pop){return can.some(p=>p.id===i)?`<button class="went${pop&&got[i]?' pop':''}" data-id="${i}" aria-pressed="${!!got[i]}">${got[i]?'Stamped':'I went'}</button>`:''}
+function passport(){const n=can.filter(p=>got[p.id]).length,mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ $('#stamps').innerHTML=`<h2>${n} of ${can.length} stamps</h2><p>${n===0?'Open any place on the map and tap "I went" to collect your first one.':n<10?'A good start. Tap "I went" on a place to add more.':n<25?'You are getting to know this town.':n<can.length?'You are practically a local now.':'Every single one. Remarkable.'}</p><div id="grid">${[...can].sort((a,b)=>!!got[b.id]-!!got[a.id]).map((p,i)=>{const g=got[p.id],[bg,fg]=KC[p.c];return`<button class="stp ${g?'got':''}" data-id="${p.id}" style="--r:${[-4,2,-2,5,-3,3][i%6]}deg"><svg class="s" viewBox="0 0 78 92" aria-hidden="true"><rect x="4" y="4" width="70" height="84" fill="${g?'#FFFDF8':'none'}" stroke="${g?'none':'#CFC3A8'}" stroke-width="1.5" stroke-dasharray="4 4"/>${g?`<rect x="4" y="4" width="70" height="84" fill="none" stroke="#F7F2E6" stroke-width="6" stroke-dasharray="0 8.1" stroke-linecap="round"/><rect x="11" y="11" width="56" height="70" fill="${bg}"/><text x="39" y="75" text-anchor="middle" font-size="10.5" font-weight="700" fill="${fg}">${mo[g.mo-1]} ${g.d}</text>`:''}<g transform="translate(21 ${g?22:28})" color="${g?fg:'#BFB295'}">${IC[p.c].replace('<svg ','<svg width="36" height="36" style="width:36px;height:36px" ')}</g></svg>${esc(p.n)}</button>`}).join('')}</div><p class="credit">Your stamps are saved on this phone only.</p>`}
+$('#stamps').onclick=e=>{const b=e.target.closest('.stp');if(b){if(!wide())view('map');pick(b.dataset.id,true)}};
+
+/* ===== Weather, from Open-Meteo ===== */
+let wx=null,wxAt=0;
+async function weather(){if(Date.now()-wxAt<9e5)return;wxAt=Date.now();try{const j=await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.4436&longitude=-122.1618&current=temperature_2m,precipitation,weather_code,is_day&hourly=precipitation_probability&temperature_unit=fahrenheit&timezone=America%2FLos_Angeles&forecast_days=2',{credentials:'omit'}).then(r=>r.json());const c=j.current;if(typeof c.temperature_2m!=='number')throw 0;wx={t:Math.round(c.temperature_2m),c:c.weather_code,w:c.precipitation>0,d:c.is_day,h:+c.time.slice(11,13),p:j.hourly.precipitation_probability};if(data)render()}catch(e){wxAt=0}}
+function wxLine(){if(!wx)return'';const{t,c,w,d,h,p}=wx,g=(i,x)=>`<button data-w="${i}">${x}</button>`;let a,i='sun';const wet=w||c>=51,soon=p.slice(h+1,h+8).findIndex(v=>v>=50);
+ if(wet){i='rain';a=h>=11&&h<16?t+'\u00b0 and raining. '+g('bells',"Hide out in Bell's Books"):h>=8&&h<22?t+'\u00b0 and raining. '+g('oklava','Oklava is warm and close'):t+'\u00b0 and raining. Take an umbrella'}
+ else if(soon>=0){i='rain';a=t+'\u00b0 and dry for now. Rain likely around '+ft((h+1+soon)*60)+', so take an umbrella'}
+ else if(!d)a=t+'\u00b0 '+(h<12?'and still dark':'tonight')+'. Take a coat if you are heading out';
+ else{const k=c===45||c===48?'foggy':c>=3?'cloudy':'sunny';a=t+'\u00b0 and '+k+'. '+(t>=60&&k==='sunny'&&h<17?g('verve','Get a table outside at Verve'):t>=52?g('break','Good weather for a walk')+', bring a layer':g('philz','Warm up with a Philz'))}
+ return`<p class="wx">${IC[i]}<span>${a}.</span></p>`}
 
 /* ===== Schedule ===== */
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],wd=d=>WD[new Date(Date.UTC(YEAR,0,d)).getUTCDay()];
@@ -289,19 +505,28 @@ const dayOf=s=>{const m=String(s||'').match(/jan\w*\.?\s*(\d{1,2})/i)||String(s|
 function tm(s){s=String(s||'').trim();if(/^noon$/i.test(s))return 720;if(/^midnight$/i.test(s))return 1440;const m=s.match(/^(\d{1,2})(?:[:.](\d\d))?(?::\d\d)?\s*([ap])?/i);if(!m)return null;let h=+m[1];const x=(m[3]||'').toLowerCase();if(x==='p'&&h<12)h+=12;else if(x==='a'&&h===12)h=0;else if(!x&&h>0&&h<7)h+=12;return h*60+(+m[2]||0)}
 const ft=t=>{t%=1440;const h=Math.floor(t/60),m=t%60;return(h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' AM':' PM')};
 const yes=s=>/^(y|yes|true)$/i.test(String(s||'').trim());
-const SAMPLE={sample:true,updated:'',today:{10:'settle in, say hello at B49, then the welcome dinner at 7. (sample)',11:'kickoff at 9:30, a working session after lunch, then the afternoon is yours. (sample)',12:'a morning session here, then the train up to San Francisco for dinner. (sample)'},rows:[]};
 let data=null,day=null,checked='',stale=false;
-function build(S,T,G){const o={sample:false,updated:'',today:{},rows:[]};
+function build(S,T,G){const o={sample:false,updated:'',today:{},hi:{},rows:[]};
  for(const r of S){if(!yes(r[8])||!r[3])continue;const d=dayOf(r[0]);if(d<FIRST||d>LAST)continue;const a=tm(r[1]);let b=tm(r[2]);if(a!=null&&b!=null&&b<a)b+=1440;
-  o.rows.push({d,a,b,n:r[3],w:r[4]||'',k:(r[5]||'').toLowerCase(),x:/^exp/i.test(r[6]||''),c:/san fran|^sf$/i.test(r[7]||'')?'San Francisco':'Palo Alto',o:r[9]||'',e:dayOf(r[10])})}
- for(const r of T){const d=dayOf(r[0]);if(d&&r[1])o.today[d]=r[1].trim()}
+  o.rows.push({d,a,b,z:r[1]||'',n:r[3],w:r[4]||'',k:(r[5]||'').toLowerCase(),x:/^exp/i.test(r[6]||''),c:/san fran|^sf$/i.test(r[7]||'')?'San Francisco':'Palo Alto',o:r[9]||'',e:dayOf(r[10])})}
+ for(const r of T){const d=dayOf(r[0]);if(d&&r[1])o.today[d]=r[1].trim();if(d&&r[3])o.hi[d]=[r[3].trim(),(r[4]||'').trim()]}
  for(const r of G){if(/^last/i.test(r[0]||''))o.updated=r[1]||'';if(/^sample/i.test(r[0]||''))o.sample=yes(r[1])}return o}
+const BUILTIN=build([["Sun Jan 10","8:30 AM","9:30 AM","Welcome breakfast","B49, 164 Hamilton Ave","Breakfast","Optional","Palo Alto","Yes",""],["Sun Jan 10","9:30 AM","12:00 PM","Overview and founder introductions","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes","Each team shares the problem it is solving and the one question it most needs to answer."],["Sun Jan 10","12:00 PM","1:00 PM","Lunch","B49, 164 Hamilton Ave","Lunch","Optional","Palo Alto","Yes",""],["Sun Jan 10","1:00 PM","1:45 PM","Opening fireside","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes","Start time to be confirmed."],["Sun Jan 10","6:30 PM","8:30 PM","Welcome dinner","B49, 164 Hamilton Ave","Dinner","Expected","Palo Alto","Yes","With Mike Cassidy."],["Mon Jan 11","8:00 AM","9:15 AM","Breakfast","B49, 164 Hamilton Ave","Breakfast","Optional","Palo Alto","Yes","Presentations start at 9:30, so come a little early."],["Mon Jan 11","9:30 AM","12:00 PM","Team presentations","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes","5 to 10 minutes per team, with questions and requests for introductions. Investors in the room: Chris Yeh (Blitzscaling Ventures), and Eric Kim (Goodwater Capital) from 10:30."],["Mon Jan 11","12:00 PM","1:00 PM","Lunch and Q&A","B49, 164 Hamilton Ave","Lunch","Expected","Palo Alto","Yes","With Eric Kim."],["Mon Jan 11","1:00 PM","4:00 PM","Founder groups: working agreement","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes","Roles, decisions, your riskiest assumption, and a two-week commitment."],["Mon Jan 11","Evening","","Team dinner","B49, 164 Hamilton Ave","Dinner","Optional","Palo Alto","Yes","No set time. Drop in if you like."],["Tue Jan 12","8:30 AM","9:30 AM","Breakfast","B49, 164 Hamilton Ave","Breakfast","Optional","Palo Alto","Yes",""],["Tue Jan 12","9:30 AM","12:00 PM","Customer discovery","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes","Krishnan Natarajan on enterprise sales, around 10:00 to 10:45."],["Tue Jan 12","12:00 PM","1:00 PM","Lunch","B49, 164 Hamilton Ave","Lunch","Optional","Palo Alto","Yes",""],["Tue Jan 12","1:00 PM","2:00 PM","Customer interviews","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes","Note current workarounds, urgency, and objections."],["Tue Jan 12","2:00 PM","3:00 PM","Financial foundations","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes","With Nishant Shailendra."],["Tue Jan 12","4:00 PM","5:00 PM","Q&A with investors","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes","With Chris Yeh."],["Wed Jan 13","8:30 AM","9:30 AM","Breakfast","B49, 164 Hamilton Ave","Breakfast","Optional","Palo Alto","Yes",""],["Wed Jan 13","9:30 AM","12:00 PM","Morning program","","Session","Expected","Palo Alto","Yes","Details to come."],["Wed Jan 13","12:00 PM","1:00 PM","Lunch","B49, 164 Hamilton Ave","Lunch","Optional","Palo Alto","Yes","Be packed and ready to leave for San Francisco at 1."],["Wed Jan 13","1:00 PM","2:30 PM","Travel to San Francisco","","Travel","Expected","San Francisco","Yes",""],["Wed Jan 13","2:30 PM","5:30 PM","Afternoon program in San Francisco","San Francisco","Session","Expected","San Francisco","Yes","Details to come."],["Wed Jan 13","6:30 PM","9:00 PM","Founder mixer","Isa, San Francisco","Social","Expected","San Francisco","Yes",""],["Thu Jan 14","8:30 AM","9:30 AM","Breakfast","B49, 164 Hamilton Ave","Breakfast","Optional","Palo Alto","Yes",""],["Thu Jan 14","9:30 AM","12:00 PM","Product and distribution","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes",""],["Thu Jan 14","12:00 PM","1:00 PM","Lunch","B49, 164 Hamilton Ave","Lunch","Optional","Palo Alto","Yes",""],["Thu Jan 14","1:00 PM","3:30 PM","Afternoon program","Palo Alto","Session","Expected","Palo Alto","Yes","Details to come. Wear comfortable shoes."],["Thu Jan 14","4:00 PM","6:00 PM","From Lab to Launch networking reception","B49, 164 Hamilton Ave","Social","Expected","Palo Alto","Yes","No dinner tonight, so the evening is yours."],["Fri Jan 15","8:30 AM","9:00 AM","Breakfast","B49, 164 Hamilton Ave","Breakfast","Optional","Palo Alto","Yes",""],["Fri Jan 15","9:00 AM","10:00 AM","Travel to Meta","B49, 164 Hamilton Ave","Travel","Expected","Palo Alto","Yes","Leaves from B49. Bring your government ID, you need it to get in."],["Fri Jan 15","10:00 AM","1:00 PM","Visit to Meta","Meta","Session","Expected","Palo Alto","Yes","Panel, tour, and lunch, hosted by Alex Han."],["Fri Jan 15","1:00 PM","1:30 PM","Travel back to B49","","Travel","Expected","Palo Alto","Yes",""],["Fri Jan 15","2:00 PM","4:00 PM","Mentor session","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes","With Julie Zhang, CEO and co-founder of Aptamino and a recent MIT grad."],["Fri Jan 15","6:30 PM","8:30 PM","Founders dinner","B49, 164 Hamilton Ave","Dinner","Expected","Palo Alto","Yes","With Julie Zhang."],["Sat Jan 16","6:00 AM","7:00 AM","Bus to Twin Peaks","B49, 164 Hamilton Ave","Travel","Expected","San Francisco","Yes","Leaves from B49. No breakfast this morning, so bring a snack and a warm layer."],["Sat Jan 16","7:00 AM","9:00 AM","Sunrise hike","Twin Peaks, San Francisco","Social","Expected","San Francisco","Yes",""],["Sat Jan 16","12:00 PM","2:00 PM","Group activity and lunch","San Francisco","Social","Expected","San Francisco","Yes","Details to come."],["Sun Jan 17","8:30 AM","9:30 AM","Breakfast","B49, 164 Hamilton Ave","Breakfast","Optional","Palo Alto","Yes",""],["Sun Jan 17","9:30 AM","12:00 PM","Midpoint review","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes","What you believed, what customers said, and what has changed."],["Sun Jan 17","12:00 PM","1:00 PM","Lunch","B49, 164 Hamilton Ave","Lunch","Optional","Palo Alto","Yes",""],["Sun Jan 17","1:00 PM","2:00 PM","Market decision sprint","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes","Revise your target customer and your plan for week two."],["Sun Jan 17","2:00 PM","","Travel to the boat","","Travel","Expected","San Francisco","Yes","Leaving time to be confirmed."],["Sun Jan 17","2:30 PM","3:00 PM","Boat check-in","Gate B, behind the Aquarium of the Bay","Social","Expected","San Francisco","Yes",""],["Sun Jan 17","3:00 PM","6:00 PM","Boat trip on the bay","San Francisco Bay","Social","Expected","San Francisco","Yes","No food on board, so eat first. Bring a warm jacket."],["Mon Jan 18","8:30 AM","9:30 AM","Breakfast","B49, 164 Hamilton Ave","Breakfast","Optional","Palo Alto","Yes",""],["Mon Jan 18","10:00 AM","11:00 AM","Travel to San Francisco","","Travel","Expected","San Francisco","Yes",""],["Mon Jan 18","11:00 AM","5:00 PM","Hackathon","San Francisco","Session","Expected","San Francisco","Yes","Lunch included. Start time and place to be confirmed."],["Mon Jan 18","5:00 PM","6:00 PM","Mentor happy hour","San Francisco","Social","Optional","San Francisco","Yes","To be confirmed."],["Tue Jan 19","8:30 AM","9:30 AM","Breakfast","B49, 164 Hamilton Ave","Breakfast","Optional","Palo Alto","Yes",""],["Tue Jan 19","9:30 AM","12:00 PM","Fundraising session","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes","Details to come."],["Tue Jan 19","12:00 PM","1:00 PM","Lunch","B49, 164 Hamilton Ave","Lunch","Optional","Palo Alto","Yes",""],["Tue Jan 19","1:00 PM","4:30 PM","Fundraising, office hours, and work time","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes","What evidence supports your next round."],["Tue Jan 19","6:30 PM","8:30 PM","Alumni founder dinner","B49, 164 Hamilton Ave","Dinner","Expected","Palo Alto","Yes",""],["Wed Jan 20","8:30 AM","9:30 AM","Breakfast","B49, 164 Hamilton Ave","Breakfast","Optional","Palo Alto","Yes",""],["Wed Jan 20","9:30 AM","12:00 PM","Customer demo day","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes",""],["Wed Jan 20","12:00 PM","1:00 PM","Lunch","B49, 164 Hamilton Ave","Lunch","Optional","Palo Alto","Yes",""],["Wed Jan 20","1:00 PM","5:00 PM","Open work time","B49, 164 Hamilton Ave","Session","Optional","Palo Alto","Yes","Pitch Day is tomorrow."],["Wed Jan 20","6:00 PM","7:30 PM","Dinner","B49, 164 Hamilton Ave","Dinner","Optional","Palo Alto","Yes",""],["Thu Jan 21","8:00 AM","9:00 AM","Breakfast","B49, 164 Hamilton Ave","Breakfast","Optional","Palo Alto","Yes",""],["Thu Jan 21","9:30 AM","2:00 PM","Pitch Day","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes","15 minutes per team with Q&A, in random order. Lunch is included at 12. Please stay for the full session. Judges: Chris Yeh (Blitzscaling Ventures), Eric Kim (Goodwater Capital), Raymond Liao (Samsung NEXT), Peter Levine (a16z), and Hyukmin Kwon (SK hynix Ventures)."],["Thu Jan 21","2:00 PM","5:00 PM","Feedback, introductions, and closing session","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes",""],["Thu Jan 21","6:30 PM","8:30 PM","Closing reception and dinner","B49, 164 Hamilton Ave","Dinner","Expected","Palo Alto","Yes","Details to come."],["Fri Jan 22","7:30 AM","8:30 AM","Breakfast","B49, 164 Hamilton Ave","Breakfast","Optional","Palo Alto","Yes",""],["Fri Jan 22","8:30 AM","10:00 AM","Bus to San Francisco","B49, 164 Hamilton Ave","Travel","Expected","San Francisco","Yes",""],["Fri Jan 22","10:00 AM","1:00 PM","San Francisco session","Near the Ferry Building","Session","Expected","San Francisco","Yes","Fireside chat with Frederic Kerrest (Okta), founder panel, and lunch. Exact place to be confirmed."],["Fri Jan 22","1:00 PM","2:00 PM","Travel back to B49","","Travel","Expected","Palo Alto","Yes",""],["Fri Jan 22","2:00 PM","4:30 PM","Founder groups: the next 90 days","B49, 164 Hamilton Ave","Session","Expected","Palo Alto","Yes","Rehearse your decisions and prepare closing presentations."],["Fri Jan 22","6:00 PM","7:30 PM","Final program dinner and close","B49, 164 Hamilton Ave","Dinner","Expected","Palo Alto","Yes",""],["Fri Jan 22","8:30 PM","11:00 PM","MIT10 Infinite After Party","California Academy of Sciences, San Francisco","Social","Optional","San Francisco","Yes","Not a program event. 21 and over, for MIT alumni and guests who already have a ticket. Transport and costs are your own."],["Sat Jan 23","All day","","Departures","","Free time","Optional","Palo Alto","Yes","The weekend is yours for getting home. Safe travels."]],[["Sun Jan 10","to meet everyone. Introductions at 9:30, a fireside around 1, a long free afternoon, and the welcome dinner at 6:30.","","day one.",""],["Mon Jan 11","to present. Every team is up from 9:30, then lunch with Q&A and founder groups until 4. The evening is yours.","","presentation day.","Your story, in 5 to 10 minutes"],["Tue Jan 12","to talk to customers. We start at 9:30, investors join for Q&A at 4, and you are free from 5.","","customer day.","Good questions"],["Wed Jan 13","a morning in Palo Alto, then San Francisco. We leave at 1, and the mixer runs until 9.","","a San Francisco day.","A warm layer. The city gets cold at night"],["Thu Jan 14","product in the morning, an afternoon program at 1, and a reception at B49 from 4 to 6.","","a Palo Alto day.","Comfortable shoes"],["Fri Jan 15","a visit to Meta. We leave at 9, so bring your government ID. Mentors at 2, founders dinner at 6:30.","","Meta day.","Your government ID"],["Sat Jan 16","an early one. The bus leaves B49 at 6 AM for sunrise at Twin Peaks, and you are free from 2.","","a sunrise day.","A warm layer and a snack"],["Sun Jan 17","to take stock, then get out on the water. Midpoint review at 9:30, boat trip from 3 to 6.","","a day on the bay.","A warm jacket. Eat before you board"],["Mon Jan 18","a hackathon in San Francisco. We leave around 10, and lunch is included.","","hackathon day.","Your laptop and charger"],["Tue Jan 19","fundraising, all day. We start at 9:30, and the alumni founder dinner is at 6:30.","","fundraising day.","The evidence behind your next round"],["Wed Jan 20","to show customers what you have. Demo day at 9:30, then open time to get ready for tomorrow.","","demo day.","Something to show"],["Thu Jan 21","Pitch Day. We start at 9:30, and please stay for the full session. Closing reception at 6:30.","","Pitch Day.","Your best 15 minutes"],["Fri Jan 22","one last trip to the city. The bus leaves at 8:30, and the final dinner is at 6.","","one last San Francisco day.","A warm layer"],["Sat Jan 23","to head home. Safe travels, and stay in touch.","","the day you head home.","Everything you came with"]],[['Last updated','2026-12-28 20:45']]);
+const SFART='<svg viewBox="0 0 440 104" aria-hidden="true"><circle cx="330" cy="38" r="17" fill="#C5DBFF"/><path d="M0 84C50 52 92 60 130 78S330 74 372 58S424 56 440 62V104H0z" fill="#7C2A40"/><g fill="none" stroke="#E3A2AF" stroke-width="2.4"><path d="M-10 40Q50 84 118 18Q220 118 322 18Q390 84 450 40"/></g><g stroke="#E3A2AF" stroke-width="1.3"><path d="M20 58V80M44 63V80M68 59V80M92 43V80M144 41V80M168 56V80M192 65V80M220 68V80M248 65V80M272 56V80M296 41V80M348 43V80M372 59V80M396 63V80M420 58V80"/></g><g fill="#E3A2AF"><path d="M112 12h4v86h-4zM121 12h4v86h-4zM112 22h13v4h-13zM112 42h13v4h-13zM112 62h13v4h-13zM315 12h4v86h-4zM324 12h4v86h-4zM315 22h13v4h-13zM315 42h13v4h-13zM315 62h13v4h-13zM0 80h440v5H0z"/></g><path d="M0 96Q18 90 36 96T72 96T108 96T144 96T180 96T216 96T252 96T288 96T324 96T360 96T396 96T440 96V104H0z" fill="#C5DBFF"/></svg>';
+function hello(){const n=now(),d=n.d,D=$('#hello'),t=clock()*60;if(phase()[0]!=='on'||!data||D.open)return;const g=(data.hi||{})[d];if(!g)return;
+ const force=q.has('hello')&&!hello.f;let seen=0;try{seen=+localStorage.getItem('onfoot-hello')}catch(e){}if(!force&&(hello.d===d||seen===d||t<240))return;hello.d=d;hello.f=1;
+ const r=rowsOf(d),x=r.filter(e=>e.x&&e.a!=null),nx=x.find(e=>e.a>=t),cur=x.find(e=>e.a<=t&&e.b!=null&&e.b>t),l=ends(r),sf=r.some(e=>e.x&&e.c==='San Francisco'),din=r.find(e=>e.x&&e.k==='dinner'&&e.a>=t);
+ const L=[];if(cur)L.push(['Now',esc(cur.n)+(cur.b?', until '+ft(cur.b):'')]);if(nx)L.push([!cur&&nx===x[0]?'First up':'Next up',ft(nx.a)+', '+esc(nx.n)]);
+ if(din&&din!==nx)L.push(['Dinner',ft(din.a)+', '+esc(din.n)]);if((cur||nx)&&g[1])L.push(['Bring',esc(g[1])]);if((cur||nx)&&l&&l.b!=null)L.push(['Ends',ft(l.b)+' in '+esc(l.c)]);
+ D.innerHTML=`<div class="in"><p class="n">Good ${t<720?'morning':t<1020?'afternoon':'evening'}. Day ${d-FIRST+1} of ${LAST-FIRST+1}</p><h2 id="hi-t">Today is ${esc(g[0])}</h2>${L.length?'<dl>'+L.map(z=>`<dt>${z[0]}</dt><dd>${z[1]}</dd>`).join('')+'</dl>':`<p>${x.length?'That is everything for today. The rest is yours.':'Nothing is expected today. Safe travels.'}</p>`}<div class="b"><button data-hi="plan">See the full day</button><button class="go" data-hi autofocus>Let's go</button></div></div>${sf?SFART:'<svg viewBox="0 0 440 84" aria-hidden="true">'+$('#art').innerHTML.replace(/<defs>[^]*<\/defs>/,'')+'</svg>'}`;
+ D.showModal();try{localStorage.setItem('onfoot-hello',d)}catch(e){}}
+$('#hello').addEventListener('click',e=>{const b=e.target.closest('[data-hi]');if(b||e.target.id==='hello'){$('#hello').close();if(b&&b.dataset.hi){day=now().d;render();$('#tabs [data-v=plan]').click()}}});
 async function tab(n){const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&headers=1&sheet=${encodeURIComponent(n)}&_=${Date.now()}`,{credentials:'omit',cache:'no-store'});
  const t=await r.text(),j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));if(j.status==='error')throw 0;
  return j.table.rows.map(r=>r.c.map(c=>c?String(c.f!=null?c.f:c.v!=null?c.v:''):''))}
-async function load(){try{const[S,T,G]=await Promise.all(['Schedule','Today','Settings'].map(tab));data=build(S,T,G);stale=false;checked=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});try{localStorage.setItem('onfoot',JSON.stringify(data))}catch(e){}}
- catch(e){if(!data){try{data=JSON.parse(localStorage.getItem('onfoot'))}catch(e){}}stale=!!data&&!data.offline;if(!data)data=Object.assign({offline:true},SAMPLE)}
- render()}
+async function load(){try{const[S,T,G]=await Promise.all(['Schedule','Today','Settings'].map(tab));const live=build(S,T,G);if(live.sample||!live.rows.length)throw 0;data=live;stale=false;checked=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});try{localStorage.setItem('onfoot',JSON.stringify(data))}catch(e){}}
+ catch(e){if(!data){try{data=JSON.parse(localStorage.getItem('onfoot'));if(data&&(data.sample||!data.rows.length))data=null}catch(e){}}stale=!!data&&!data.offline;if(!data)data=Object.assign({offline:true},BUILTIN)}
+ render();hello()}
 const upd=()=>{const m=data.updated.match(/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/);if(!m)return data.updated;const d=new Date(Date.UTC(+m[1],m[2]-1,+m[3]));return d.toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'})+', '+ft(m[4]*60+ +m[5])};
 const rowsOf=d=>data.rows.filter(r=>r.d===d).sort((a,b)=>(a.a??9999)-(b.a??9999)||(a.b??9999)-(b.b??9999));
 const ends=r=>{const x=r.filter(e=>e.x);let l=null;for(const e of x)if(!l||(e.b??e.a??0)>=(l.b??l.a??0))l=e;return l};
@@ -310,13 +535,13 @@ function render(){const[ph,n]=phase();if(day==null)day=ph==='on'?n:FIRST;
  else if(ph==='after')h='<p class="plan">That is the end of the program. The map is yours to keep.</p>';
  else{const r=rowsOf(n),x=r.filter(e=>e.x),l=ends(r);let m=(data.today[n]||'').replace(/^today,?\s+the plan is:?\s*(\.\.\.|…)?\s*/i,'');
   h=m?`<p class="plan">Today the plan is ${esc(m)}</p>`:x.length?`<p class="plan">Today the plan is ${esc(x.map(e=>e.n).join(', then '))}.</p>`:r.length?'<p class="plan">Today the plan is up to you. Nothing is expected.</p>':'<p class="plan">Today\'s plan is on its way.</p>';
-  if(x.length)h+='<ul aria-label="Expected today">'+x.map(e=>`<li><span>${e.a!=null?ft(e.a):'Time to come'}</span><b>${esc(e.n)}${e.e===n?'<span class="upd">Updated</span>':''}</b></li>`).join('')+'</ul>';
+  if(x.length)h+='<ul aria-label="Expected today">'+x.map(e=>`<li><span>${e.a!=null?ft(e.a):esc(e.z||'Time to come')}</span><b>${esc(e.n)}${e.e===n?'<span class="upd">Updated</span>':''}</b></li>`).join('')+'</ul>';
   if(l&&l.c==='San Francisco')h+=`<p class="ends">Today ends in San Francisco${l.b!=null?' around '+ft(l.b):''}.</p>`}
- const u=upd();h+=`<p class="stamp">${data.sample?'<span class="sample">Sample schedule</span>':''}<span>${stale?'Could not refresh. Showing the last plan this phone saw.':u?'Last updated '+esc(u):checked?'Checked at '+checked:'Live schedule not connected yet'}</span><button data-r>Refresh</button></p>`;
+ h=h.replace('</p>','</p>'+wxLine());const u=upd();h+=`<p class="stamp">${data.sample?'<span class="sample">Sample schedule</span>':''}<span>${stale?'Could not refresh. Showing the last plan this phone saw.':u?'Last updated '+esc(u):checked?'Checked at '+checked:'Live schedule not connected yet'}</span><button data-r>Refresh</button></p>`;
  $('#today').innerHTML=h;
  $('#days').innerHTML=Array.from({length:LAST-FIRST+1},(_,i)=>FIRST+i).map(d=>`<button role="tab" data-d="${d}" class="${ph==='on'&&d===n?'now':''}" aria-selected="${d===day}" aria-label="${wd(d)}, January ${d}">${wd(d).slice(0,3)}<b>${d}</b></button>`).join('');
  drawDay(ph==='on'?n:0)}
-$('#today').onclick=e=>{if(e.target.closest('[data-r]')){e.target.textContent='Refreshing';load()}};
+$('#today').onclick=e=>{const w=e.target.closest('[data-w]');if(w){if(!wide())view('map');w.dataset.w==='break'?take():pick(w.dataset.w,true);return}if(e.target.closest('[data-r]')){e.target.textContent='Refreshing';load()}};
 $('#days').onclick=e=>{const b=e.target.closest('button');if(b){day=+b.dataset.d;const x=$('#days').scrollLeft;render();$('#days').scrollLeft=x;centerDay()}};
 function centerDay(){const b=$('#days [aria-selected=true]'),s=$('#days');if(b)s.scrollLeft=b.offsetLeft-s.clientWidth/2+27}
 function where(e){if(!e.w)return'';const p=P.find(p=>e.w.toLowerCase().includes(p.n.toLowerCase())||(p.id==='caltrain'&&/caltrain/i.test(e.w)));
@@ -325,22 +550,22 @@ function drawDay(today){const r=rowsOf(day),x=r.filter(e=>e.x&&e.a!=null),f=x[0]
  let h=`<h2>${wd(day)}, January ${day}</h2>`;
  if(!r.length){$('#day').innerHTML=h+'<p class="empty">Details coming. This day will fill in as plans are set.</p>';return}
  h+=f?`<p class="span">Starts ${ft(f.a)}${f.w?' at '+esc(f.w.split(',')[0]):''}. Ends ${l.b!=null?ft(l.b):'time to come'} in ${l.c}.</p>`:'<p class="span">Nothing is expected today. Everything here is optional.</p>';
- if(l&&l.c==='San Francisco')h+='<span class="sf">Ends in San Francisco</span>';
+ if(l&&l.c==='San Francisco'){const t=runs('s',svc(YEAR,1,day)).pop();h+=`<span class="sf">Ends in San Francisco</span><p style="margin:8px 0 0">The last train back leaves the city at ${ft(t[1])}. <a href="#" data-train>See all trains</a></p>`}
  h+='<p class="key2"><span>Expected</span><span class="o">Optional</span><span class="f">Free time</span></p>';
  const out=[],home=e=>!e||e.c==='Palo Alto';let cur=null,prev=null;
- const free=(a,b,p)=>out.push(`<li><time>${ft(a)}${b?`<small>to ${ft(b)}</small>`:''}</time><div class="ev free"><h3>${b?'Free time':'The rest of the evening is yours'}</h3><p>${home(p)?'<a href="#" data-map>Find something nearby</a>':'You are in the city, so make plans with friends.'}</p></div></li>`);
+ const free=(a,b,p)=>out.push(`<li><time>${ft(a)}${b?`<small>to ${ft(b)}</small>`:''}</time><div class="ev free"><h3>${b?'Free time':a<990?'The rest of the day is yours':'The rest of the evening is yours'}</h3><p>${home(p)?`<a href="#" data-map="${b?b-a:60}">Find something nearby</a>`:'You are in the city, so make plans with friends.'}</p></div></li>`);
  for(const e of r){const fr=/^free/.test(e.k);
   if(cur!=null&&e.a!=null&&e.a-cur>=60&&!fr)free(cur,e.a,prev);
-  const din=e.k==='dinner';
-  out.push(`<li><time>${e.a!=null?ft(e.a):'Time to come'}${e.b!=null?`<small>to ${ft(e.b)}</small>`:''}</time><div class="ev ${fr?'free':e.x?'must'+(din?' dinner':''):''}">${fr?'':`<p class="tag">${e.x?(din?'Dinner, everyone is expected':'Expected'):'Optional'}</p>`}<h3>${esc(e.n)}${today===day&&e.e===day?'<span class="upd">Updated</span>':''}</h3>${e.w?`<p>${where(e)}</p>`:''}${e.o?`<p>${esc(e.o)}</p>`:''}</div></li>`);
+  if(e.a==null&&cur!=null&&cur<=1320&&!fr){free(cur,0,prev);cur=null}const din=e.k==='dinner';
+  out.push(`<li><time>${e.a!=null?ft(e.a):esc(e.z||'Time to come')}${e.b!=null?`<small>to ${ft(e.b)}</small>`:''}</time><div class="ev ${fr?'free':e.x?'must'+(din?' dinner':''):''}">${fr?'':`<p class="tag">${e.x?(din?'Dinner, everyone is expected':'Expected'):'Optional'}</p>`}<h3>${esc(e.n)}${today===day&&e.e===day?'<span class="upd">Updated</span>':''}</h3>${e.w?`<p>${where(e)}</p>`:''}${e.o?`<p>${esc(e.o)}</p>`:''}</div></li>`);
   if(e.b!=null)cur=Math.max(cur??0,e.b);else if(e.a!=null)cur=null;prev=e}
  if(cur!=null&&cur<=1320&&!/^free/.test(prev.k))free(cur,0,prev);
  $('#day').innerHTML=h+'<ol id="list">'+out.join('')+'</ol>'}
-$('#day').onclick=e=>{const a=e.target.closest('[data-p],[data-map]');if(!a)return;e.preventDefault();if(!wide())view('map');if(a.dataset.p)pick(a.dataset.p,true)};
+$('#day').onclick=e=>{if(e.target.closest('[data-train]')){e.preventDefault();dir='s';when='today';all=false;return tool('train',1)}const a=e.target.closest('[data-p],[data-map]');if(!a)return;e.preventDefault();if(!wide())view('map');if(a.dataset.p)pick(a.dataset.p,true);else{const g=+a.dataset.map;take(g<30?15:g<60?30:60)}};
 
-view(wide()?'places':'map');chips();list();load();
+view(wide()?'places':'map');chips();list();load();weather();
 addEventListener('resize',()=>{if(wide()&&app.dataset.view==='map')view('places')});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});setInterval(()=>{if(!document.hidden)load()},120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();weather()}});setInterval(()=>{if(!document.hidden){load();weather()}},120000);
 </script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" onload="startMap()" onerror="startMap()"></script>
 </body>
